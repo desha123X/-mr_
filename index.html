@@ -11,7 +11,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;text-align:center}
 main{min-height:100%;display:grid;place-items:center;padding:24px}
-section{width:min(100%,380px);position:relative;z-index:1}
+section{width:min(100%,420px);position:relative;z-index:1}
 [hidden]{display:none}
 h1{font-family:'Aref Ruqaa',serif;color:var(--gold);font-size:2.4rem;margin:0 0 12px}
 input,button{font:inherit;font-size:1.1rem;width:100%;padding:14px;border-radius:12px;border:2px solid var(--gold);margin-top:12px}
@@ -22,35 +22,113 @@ article{background:var(--paper);color:var(--ink);border-radius:6px;padding:28px 
 i{position:fixed;top:-20px;color:var(--red);opacity:.45;font-style:normal;pointer-events:none;animation:fall linear infinite}
 .stage{position:relative;height:300px;margin-top:12px;border:2px dashed var(--red);border-radius:16px;overflow:hidden;background:var(--paper)}
 .stage button{position:absolute;width:64px;height:64px;padding:0;margin:0;border:0;background:none;font-size:2.6rem}
-#env{font-size:6rem;background:none;border:0;animation:beat 1.2s ease-in-out infinite}
 #no{position:relative;background:var(--paper);color:var(--ink);transition:transform .2s}
-#count{font-size:1.5rem;font-weight:700;color:var(--gold)}
-@keyframes beat{50%{transform:scale(1.12)}}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .grid button{font-size:2.2rem;background:var(--paper);min-height:84px}
 @keyframes fall{to{transform:translateY(110vh)}}
 @media (prefers-reduced-motion:reduce){i{display:none}}
-.disc{display:block;width:210px;height:210px;margin:12px auto;padding:0;border:0;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 4px,#333 5px 6px)}
-.disc span{display:grid;place-items:center;width:80px;height:80px;margin:auto;border-radius:50%;background:var(--red);border-top:8px solid #ffd6e4;font-size:2rem}
-.disc.on{animation:spin 3s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--gold)}
-#box{font-size:6rem;background:none;border:0;color:var(--ink)}
-#hand{position:relative;display:block;width:190px;height:230px;margin:10px auto;padding:0;border:0;background:none}
-#hand i,#hand b{position:absolute;display:block;background:#f2c29b;animation:none;opacity:1;top:auto}
-#hand i{bottom:90px;width:32px;border-radius:16px;color:inherit;pointer-events:auto}
-#hand b{bottom:0;left:25px;width:142px;height:110px;border-radius:30px 30px 60px 60px}
-#hand span{position:absolute;left:58px;bottom:135px;width:38px;height:14px;border:5px solid #f2b705;border-radius:50%;z-index:2}
-#hand span::after{content:"💎";position:absolute;top:-17px;left:5px;font-size:1rem}
-#box{position:relative;display:block;width:220px;height:260px;margin:14px auto;padding:0;border:0;background:none;perspective:700px}
-#box u{position:absolute;display:block;text-decoration:none}
-.lid{left:20px;bottom:100px;width:180px;height:140px;background:#f3eadb;border:14px solid #a80f1c;border-radius:14px;transform-origin:bottom;transform:rotateX(-92deg);transition:transform 1s}
-.base{left:10px;bottom:0;width:200px;height:105px;background:#a80f1c;border-radius:14px;box-shadow:inset 0 -14px 20px #6d0610,0 10px 18px #0003}
-.cushion{left:24px;bottom:70px;width:172px;height:36px;background:#f3eadb;border-radius:8px;z-index:2}
-.jewel{left:80px;bottom:88px;width:60px;height:66px;border:7px solid #cfd4da;border-radius:50%;opacity:0;transition:.6s .7s;z-index:3}
-.jewel::after{content:"💎";position:absolute;top:-28px;left:8px;font-size:1.8rem}
-#box.open .lid{transform:rotateX(0)}
-#box.open .jewel{opacity:1;transform:translateY(-10px)}
+
+/* مشهد الدبلة: حركة واحدة متصلة يقرّب فيها مصطفى ويلبسها الدبلة */
+.ring-scene{
+  position:relative;
+  background:var(--paper);
+  border:2px solid var(--gold);
+  border-radius:18px;
+  padding:14px 10px 10px;
+  margin-top:12px;
+  overflow:hidden;
+  box-shadow:0 10px 24px #6b10391f;
+}
+.couple-svg{
+  width:100%;
+  max-width:390px;
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+.groom-group{
+  transform-box:fill-box;
+  transform-origin:center bottom;
+  transition:transform 1s cubic-bezier(.22,1,.36,1);
+}
+.groom-arm{
+  transform-box:fill-box;
+  transform-origin:118px 258px;
+  transition:transform .85s ease;
+}
+.ring-mover{
+  opacity:0;
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:transform 1s cubic-bezier(.22,1,.36,1),opacity .3s ease;
+}
+.band-on-finger{
+  opacity:0;
+  transition:opacity .45s ease;
+}
+.ring-spark{
+  opacity:0;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.floating-heart{
+  opacity:0;
+  transition:opacity .6s ease;
+}
+.lid-group{
+  transform-box:fill-box;
+  transform-origin:left bottom;
+  transition:transform .45s ease;
+}
+
+/* حالة الفتح والتلبيس في خطوة واحدة */
+.ring-scene.putting-on .lid-group{
+  transform:rotate(-38deg) translateY(-6px);
+}
+.ring-scene.putting-on .groom-group{
+  transform:translateX(30px);
+}
+.ring-scene.putting-on .groom-arm{
+  transform:translate(26px,-10px) rotate(8deg);
+}
+.ring-scene.putting-on .ring-mover{
+  opacity:1;
+  transform:translate(32px,-36px) scale(1.08);
+}
+.ring-scene.worn .lid-group{
+  transform:rotate(-38deg) translateY(-6px);
+}
+.ring-scene.worn .groom-group{
+  transform:translateX(30px);
+}
+.ring-scene.worn .groom-arm{
+  transform:translate(26px,-10px) rotate(8deg);
+}
+.ring-scene.worn .ring-mover{
+  opacity:0;
+}
+.ring-scene.worn .band-on-finger{
+  opacity:1;
+}
+.ring-scene.worn .ring-spark{
+  opacity:1;
+  animation:sparkle 1.2s ease-in-out infinite;
+}
+.ring-scene.worn .floating-heart{
+  opacity:1;
+  animation:floatUp 2.2s ease-in-out infinite;
+}
+
+@keyframes sparkle{
+  0%,100%{transform:scale(.85) rotate(0deg)}
+  50%{transform:scale(1.28) rotate(18deg)}
+}
+@keyframes floatUp{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+
 #env{position:relative;display:block;width:260px;height:170px;margin:120px auto 20px;padding:0;border:0;background:var(--red);perspective:600px;animation:none}
 #env u{position:absolute;display:block;text-decoration:none}
 .flap{left:0;top:0;width:100%;height:95px;background:var(--gold);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:.6s;z-index:3}
@@ -72,11 +150,13 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
     </form>
     <p id="err" role="alert"></p>
   </section>
+
   <section id="game" hidden>
     <h1>امسكي القلب</h1>
-    <p>المسيه 5 مرات عشان الجواب يظهر <b id="score">0</b> من 5</p>
+    <p id="gameNote">المسيه عشان الجواب يظهر</p>
     <div class="stage"><button id="heart" type="button" aria-label="القلب">💖</button></div>
   </section>
+
   <section id="pop" hidden>
     <h1>فرقعي البلالين 🎈</h1>
     <p>كل بالونة وراها كلمة</p>
@@ -84,10 +164,12 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
     <p id="line" style="font-size:1.4rem;min-height:2em"></p>
     <button id="popNext" type="button" hidden>كملي</button>
   </section>
+
   <section id="match" hidden>
     <h1>وصلي كل اتنين زي بعض 🧠</h1>
     <div class="grid" id="cards"></div>
   </section>
+
   <section id="mole" hidden>
     <h1>اهو يا ستي العبي في وشي براحتك</h1>
     <p id="tip">تحبي تعملي إيه الأول؟</p>
@@ -99,26 +181,111 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
     <canvas id="face" width="360" height="460" aria-label="وش مصطفى كرتون" style="width:100%;touch-action:none;user-select:none" hidden></canvas>
     <button id="done" type="button" hidden>خلصت لعب</button>
   </section>
+
   <section id="ask" hidden>
     <h1>سؤال أخير</h1>
     <p>بتحبيني؟</p>
+    <p id="dare">جربي كده تقولي لأ</p>
     <button id="yes" type="button">أيوه</button>
     <button id="no" type="button">لأ</button>
   </section>
+
   <section id="ring" hidden>
     <h1>في حاجة ليكي</h1>
-    <p id="ringText">افتحي العلبة</p>
-    <button id="box" type="button" aria-label="علبة الدبلة"><u class="lid"></u><u class="base"></u><u class="cushion"></u><u class="jewel"></u></button>
-    <button id="hand" type="button" hidden aria-label="لبسي الدبلة">
-      <i style="left:25px;height:95px"></i><i style="left:61px;height:125px"></i><i style="left:98px;height:135px"></i><i style="left:135px;height:110px"></i><b></b>
-      <span id="band" hidden></span>
-    </button>
+    <p id="ringText">دوسي مرة واحدة ألبسك الدبلة 💍</p>
+    <div class="ring-scene" id="ringScene" role="button" tabindex="0" aria-label="تلبيس الدبلة">
+      <svg class="couple-svg" viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <g class="floating-heart" fill="#d6336c">
+          <path d="M210 56c-8-12-26-10-28 5-2 13 13 24 28 35 15-11 30-22 28-35-2-15-20-17-28-5z"/>
+          <path d="M355 44c-5-8-17-7-18 3-1 9 8 16 18 23 10-7 19-14 18-23-1-10-13-11-18-3z" opacity=".75"/>
+          <path d="M62 52c-5-8-17-7-18 3-1 9 8 16 18 23 10-7 19-14 18-23-1-10-13-11-18-3z" opacity=".75"/>
+        </g>
+
+        <!-- شخصية مصطفى -->
+        <g class="groom-group" id="groom">
+          <path d="M12 340q8-62 78-78h56q70 16 78 78z" fill="#4d3a3d"/>
+          <path d="M84 252h72l-4 32q-32 24-64 0z" fill="#d49468"/>
+          <path d="M70 264q8 44 50 60 42-16 50-60l38 22-28 54h-44l-16-20-16 20H56l-28-54z" fill="#cbc2b4"/>
+          <ellipse cx="46" cy="148" rx="13" ry="23" fill="#d8976b"/>
+          <ellipse cx="194" cy="148" rx="13" ry="23" fill="#d8976b"/>
+          <path d="M51 98q4-50 69-50t69 50q5 58-6 102-16 62-63 70-47-8-63-70-11-44-6-102z" fill="#e2a679"/>
+          <path d="M54 110q2-36 14-44 52-18 104 0 11 8 14 44l6-44q-8-48-74-48t-74 48z" fill="#1b1412"/>
+          <g fill="#1b1412">
+            <circle cx="54" cy="75" r="15"/><circle cx="52" cy="56" r="17"/><circle cx="64" cy="39" r="18"/>
+            <circle cx="83" cy="28" r="19"/><circle cx="105" cy="22" r="20"/><circle cx="129" cy="22" r="20"/>
+            <circle cx="151" cy="28" r="20"/><circle cx="171" cy="39" r="18"/><circle cx="185" cy="56" r="17"/>
+            <circle cx="187" cy="76" r="14"/><circle cx="72" cy="54" r="18"/><circle cx="97" cy="45" r="22"/>
+            <circle cx="125" cy="45" r="23"/><circle cx="153" cy="51" r="22"/><circle cx="172" cy="66" r="14"/>
+          </g>
+          <g fill="#5b432c" fill-opacity=".85" stroke="#c7a15a" stroke-width="3.5">
+            <rect x="61" y="26" width="52" height="34" rx="14"/>
+            <rect x="129" y="26" width="52" height="34" rx="14"/>
+            <path d="M113 36q7-6 16 0" fill="none"/>
+          </g>
+          <path d="M67 125q17-13 42-5l-2 7q-21-5-40-2zM173 125q-17-13-42-5l2 7q21-5 40-2z" fill="#1b1412"/>
+          <path d="M114 138q-2 27-11 47 8 11 17 9 9 2 17-9-9-20-11-47" fill="none" stroke="#b97850" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M98 228q22 15 44 0-3 20-22 21-19-1-22-21z" fill="#35251e"/>
+          <g class="groom-arm">
+            <path d="M135 275 Q176 266 205 238" fill="none" stroke="#4d3a3d" stroke-width="26" stroke-linecap="round"/>
+            <ellipse cx="212" cy="233" rx="16" ry="12" fill="#e2a679"/>
+          </g>
+        </g>
+
+        <!-- شخصية رمرومتي -->
+        <g id="bride">
+          <path d="M236 105 q-6 95 14 155 q36 18 82 14 q28-10 26-165 z" fill="#6b4435"/>
+          <path d="M214 340 q8-58 76-74 h54 q64 16 72 74 z" fill="#4f7ea8"/>
+          <path d="M278 268 h78 l-8 72 h-62 z" fill="#231f20"/>
+          <path d="M266 270 l24 44 26-26 26 26 24-44" fill="none" stroke="#395e80" stroke-width="4"/>
+          <rect x="296" y="220" width="42" height="54" rx="18" fill="#f3c5b2"/>
+          <path d="M254 108 q4-54 63-54 t63 54 q6 66-10 112-18 46-53 50-35-4-53-50-16-46-10-112z" fill="#f7d0bf"/>
+          <path d="M252 122 q16-66 65-72 q52 6 65 72 q-10-26-28-36 q-26 20-37 32 q-15-24-37-36 q-16 14-28 40z" fill="#6b4435"/>
+          <path d="M275 148 q16-10 34 0" fill="none" stroke="#5b3b2f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M325 148 q18-10 34 0" fill="none" stroke="#5b3b2f" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="292" cy="162" rx="11" ry="7.5" fill="#fff"/>
+          <ellipse cx="342" cy="162" rx="11" ry="7.5" fill="#fff"/>
+          <circle cx="292" cy="162" r="5.5" fill="#7c966a"/>
+          <circle cx="342" cy="162" r="5.5" fill="#7c966a"/>
+          <circle cx="292" cy="162" r="2.5" fill="#221b18"/>
+          <circle cx="342" cy="162" r="2.5" fill="#221b18"/>
+          <ellipse cx="274" cy="182" rx="12" ry="6" fill="#e58c9b" opacity=".45"/>
+          <ellipse cx="360" cy="182" rx="12" ry="6" fill="#e58c9b" opacity=".45"/>
+          <path d="M300 206 q17 15 34 0 q-17 7-34 0z" fill="#c76878"/>
+          <path d="M266 286 Q236 266 216 244" fill="none" stroke="#f7d0bf" stroke-width="20" stroke-linecap="round"/>
+          <ellipse cx="212" cy="239" rx="13" ry="9" fill="#f7d0bf"/>
+          <g class="band-on-finger">
+            <ellipse cx="214" cy="239" rx="5" ry="9" fill="none" stroke="#f2b705" stroke-width="3.5"/>
+            <polygon points="214,225 220,231 214,237 208,231" fill="#8be9fd" stroke="#fff" stroke-width="1"/>
+          </g>
+        </g>
+
+        <!-- علبة الدبلة والدبلة المتحركة -->
+        <g transform="translate(178,274)">
+          <rect x="0" y="18" width="64" height="34" rx="7" fill="#a80f1c"/>
+          <rect x="6" y="23" width="52" height="10" rx="4" fill="#f3eadb"/>
+          <g class="lid-group">
+            <rect x="0" y="2" width="64" height="18" rx="6" fill="#d6336c" stroke="#f3eadb" stroke-width="2"/>
+          </g>
+          <g class="ring-mover">
+            <ellipse cx="32" cy="14" rx="7" ry="11" fill="none" stroke="#f2b705" stroke-width="4"/>
+            <polygon points="32,-2 40,6 32,14 24,6" fill="#8be9fd" stroke="#fff" stroke-width="1.2"/>
+          </g>
+          <g class="ring-spark" transform="translate(32,-12)">
+            <path d="M0-14 L3-3 L14 0 L3 3 L0 14 L-3 3 L-14 0 L-3-3 Z" fill="#fff7b2"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <button id="ringAction" type="button">ألبسها الدبلة 💍</button>
+    <button id="ringNext" type="button" hidden>افتحي الجواب 💌</button>
   </section>
+
   <section id="mail" hidden>
-    <h1>كنت عارف 🥰</h1>
+    <h1>كنت عارف إنك بتحبيني</h1>
     <p>في جواب عشانك افتحيه</p>
     <button id="env" type="button" aria-label="افتحي الجواب"><u class="paper">💌</u><u class="front"></u><u class="flap"></u></button>
   </section>
+
   <section id="gift" hidden>
     <h1 id="hello"></h1>
     <article id="msg"></article>
@@ -130,8 +297,8 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
     <button id="send" type="button">ابعتي أمنيتك لمصطفى 💌</button>
   </section>
 </main>
+
 <script>
-// غيّر كلمة السر والرسالة من هنا
 const PASSWORD = "2027";
 const MESSAGE = `كل سنة وانتي طيبة يا رمرومتي
 
@@ -153,143 +320,13 @@ const MESSAGE = `كل سنة وانتي طيبة يا رمرومتي
 
 const $ = id => document.getElementById(id);
 const norm = s => s.trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-$("f").onsubmit = e => {
-  e.preventDefault();
-  if (norm($("pw").value) !== norm(PASSWORD)) { $("err").textContent = "كلمة السر غلط جربي تاني"; return; }
-  $("hello").textContent = "كل سنة وانتي طيبة يا رمرومتي 🎄";
-  show("game");
-  move();
-  for (let n = 0; n < 40; n++) {
-    const s = document.createElement("i");
-    s.textContent = "♥";
-    s.style.cssText = `left:${Math.random()*97}%;font-size:${10+Math.random()*16}px;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*10}s`;
-    document.body.appendChild(s);
-  }
-};
 
-function show(id) {
-  document.querySelectorAll("section").forEach(x => x.hidden = x.id !== id);
-}
-function move() {
-  $("heart").style.left = Math.random() * 75 + "%";
-  $("heart").style.top = Math.random() * 75 + "%";
-}
-let score = 0, timer;
-$("heart").onclick = () => {
-  $("score").textContent = ++score;
-  if (score >= 5) { clearInterval(timer); show("pop"); } else move();
-};
-timer = setInterval(() => { if (!$("game").hidden) move(); }, 1300);
-let tries = 0;
-$("no").onclick = () => {
-  tries++;
-  $("no").textContent = ["متأكدة؟", "فكري تاني", "مفيش لأ 😂"][Math.min(tries - 1, 2)];
-  $("no").style.transform = `translateX(${tries % 2 ? 30 : -30}%) scale(${Math.max(1 - tries * .15, .4)})`;
-  $("yes").style.padding = 14 + tries * 8 + "px";
-};
-$("yes").onclick = () => show("mail");
-
-function openLetter() {
-  show("gift");
-  const chars = Array.from(MESSAGE);
-  let i = 0;
-  const w = setInterval(() => {
-    $("msg").textContent += chars[i++];
-    if (i >= chars.length) clearInterval(w);
-  }, 55);
-}
-$("env").onclick = () => {
-  $("env").disabled = true;
-  $("env").classList.add("open");
-  play(openSound);
-  party.muted = true;
-  play(party);
-  setTimeout(() => {
-    openLetter();
-    party.currentTime = 0;
-    party.muted = false;
-  }, 1900);
-};
-$("send").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent("أمنيتي: " + $("mywish").value); };
-const WORDS = ["بحبك","تاني","وتالت","ورابع","كفايا اربعه","💗"];
-const said = Array(6).fill("");
-let popped = 0;
-WORDS.forEach((word, i) => {
-  const b = document.createElement("button");
-  b.onpointerdown = () => play(popSound);
-  b.type = "button"; b.textContent = "🎈"; b.setAttribute("aria-label", "بالونة " + (i + 1));
-  b.onclick = () => {
-    b.disabled = true; b.textContent = "💥";
-    said[i] = word;
-    $("line").textContent = said.filter(Boolean).join(" ");
-    if (++popped === 6) $("popNext").hidden = false;
-  };
-  $("balloons").appendChild(b);
-});
-$("popNext").onclick = () => show("match");
-let open_ = [], found = 0;
-["🦷","🩺","👩‍⚕️","🦷","🩺","👩‍⚕️"].sort(() => Math.random() - .5).forEach(face => {
-  const c = document.createElement("button");
-  c.type = "button"; c.textContent = "❔"; c.dataset.face = face;
-  c.onclick = () => {
-    if (open_.length === 2 || c.textContent !== "❔") return;
-    c.textContent = face; open_.push(c);
-    if (open_.length < 2) return;
-    if (open_[0].dataset.face === open_[1].dataset.face) {
-      open_ = [];
-      if (++found === 3) setTimeout(startMole, 700);
-    } else setTimeout(() => { open_.forEach(x => x.textContent = "❔"); open_ = []; }, 800);
-  };
-  $("cards").appendChild(c);
-});
-const popSound = new Audio("pop.mp3"), openSound = new Audio("open.mp3"), party = new Audio("newyear.mp3"), bruh = new Audio("heart.mp3");
+const popSound = new Audio("pop.mp3");
+const openSound = new Audio("open.mp3");
+const party = new Audio("newyear.mp3");
+const bruh = new Audio("heart.mp3");
 function play(a) { a.currentTime = 0; a.play().catch(() => {}); }
-clearInterval(timer);
-let tap = 0, fast;
-function speed(ms) {
-  clearInterval(fast);
-  fast = setInterval(() => { if (!$("game").hidden) move(); }, ms);
-}
-speed(450);
-const note = $("score").parentElement;
-const TEASE = {1:"هههه لأ", 4:"ركزي شوية يا دكتورة", 7:"قربتي.. بهزر", 10:"إيه؟ تعبتي؟", 13:"طب خلاص هبطأ شوية", 17:"يلا آخر 3 محاولات"};
-function miss() {
-  if (tap >= 16) return;
-  tap++; play(bruh); move();
-  if (TEASE[tap]) note.textContent = TEASE[tap];
-  if (tap === 13) speed(850);
-  if (tap === 16) { speed(1500); note.textContent = TEASE[17]; }
-}
-let caught = 0;
-$("heart").onclick = e => {
-  e.stopPropagation();
-  if (tap < 16) return miss();
-  if (++caught < 3) { note.textContent = "أيوه كده! " + caught + " من 3"; return move(); }
-  clearInterval(fast);
-  $("heart").hidden = true;
-  note.textContent = "خلاص مش ههزر معاكي تاني 😂💗";
-  setTimeout(() => show("pop"), 2500);
-};
-document.querySelector(".stage").onclick = miss;
-</script>
-<script>
-$("ask").querySelector("p").insertAdjacentHTML("afterend", '<p id="dare">جربي كده تقولي لأ</p>');
-let nos = 0;
-$("no").onclick = () => {
-  nos++;
-  $("dare").textContent = ["متأكدة؟ جربي تاني", "لأ برضه؟ فكري كويس", "إنتي بتستهبلي صح؟", "آخر فرصة ليكي", "مفيش لأ خلاص"][nos - 1];
-  $("yes").style.padding = 14 + nos * 10 + "px";
-  $("no").style.transform = `translateX(${nos % 2 ? 30 : -30}%) scale(${1 - nos * 0.12})`;
-  if (nos === 5) $("no").hidden = true;
-};
-$("yes").onclick = () => {
-  const h = $("mail").querySelector("h1");
-  h.textContent = "كنت عارف إنك بتحبيني";
-  h.style.fontSize = "3.2rem";
-  show("ring");
-};
-</script>
-<script>
+
 let audio;
 function beep(f, t, d, type) {
   audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -315,6 +352,111 @@ function thud(cut, dur, type) {
 }
 function punch() { thud(700, 0.18, "lowpass"); beep(110, 0, 0.22, "sine"); }
 function slap() { thud(1500, 0.12, "highpass"); thud(2500, 0.05, "bandpass"); }
+
+function show(id) {
+  document.querySelectorAll("section").forEach(x => x.hidden = x.id !== id);
+  [523, 784, 1047].forEach((f, i) => beep(f, i * 0.09, 0.18, "triangle"));
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && !b.closest("#balloons, .stage, #env")) beep(700, 0, 0.08, "sine");
+}, true);
+
+function move() {
+  $("heart").style.left = Math.random() * 75 + "%";
+  $("heart").style.top = Math.random() * 75 + "%";
+}
+
+let fast;
+function speed(ms) {
+  clearInterval(fast);
+  fast = setInterval(() => { if (!$("game").hidden) move(); }, ms);
+}
+
+$("f").onsubmit = e => {
+  e.preventDefault();
+  if (norm($("pw").value) !== norm(PASSWORD)) {
+    $("err").textContent = "كلمة السر غلط جربي تاني";
+    return;
+  }
+  $("hello").textContent = "كل سنة وانتي طيبة يا رمرومتي 🎄";
+  show("game");
+  move();
+  speed(450);
+  for (let n = 0; n < 40; n++) {
+    const s = document.createElement("i");
+    s.textContent = "♥";
+    s.style.cssText = `left:${Math.random()*97}%;font-size:${10+Math.random()*16}px;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*10}s`;
+    document.body.appendChild(s);
+  }
+};
+
+let tap = 0, caught = 0;
+const TEASE = {1:"هههه لأ", 4:"ركزي شوية يا دكتورة", 7:"قربتي.. بهزر", 10:"إيه؟ تعبتي؟", 13:"طب خلاص هبطأ شوية", 16:"يلا آخر 3 محاولات"};
+function miss() {
+  if (tap >= 16) return;
+  tap++;
+  play(bruh);
+  move();
+  if (TEASE[tap]) $("gameNote").textContent = TEASE[tap];
+  if (tap === 13) speed(850);
+  if (tap === 16) speed(1500);
+}
+$("heart").onclick = e => {
+  e.stopPropagation();
+  if (tap < 16) return miss();
+  if (++caught < 3) {
+    $("gameNote").textContent = "أيوه كده! " + caught + " من 3";
+    return move();
+  }
+  clearInterval(fast);
+  $("heart").hidden = true;
+  $("gameNote").textContent = "خلاص مش ههزر معاكي تاني 😂💗";
+  setTimeout(() => show("pop"), 1500);
+};
+document.querySelector(".stage").onclick = miss;
+
+const WORDS = ["بحبك","تاني","وتالت","ورابع","كفايا اربعه","💗"];
+const said = Array(6).fill("");
+let popped = 0;
+WORDS.forEach((word, i) => {
+  const b = document.createElement("button");
+  b.onpointerdown = () => play(popSound);
+  b.type = "button";
+  b.textContent = "🎈";
+  b.setAttribute("aria-label", "بالونة " + (i + 1));
+  b.onclick = () => {
+    b.disabled = true;
+    b.textContent = "💥";
+    said[i] = word;
+    $("line").textContent = said.filter(Boolean).join(" ");
+    if (++popped === 6) $("popNext").hidden = false;
+  };
+  $("balloons").appendChild(b);
+});
+$("popNext").onclick = () => show("match");
+
+let open_ = [], found = 0;
+["🦷","🩺","👩‍⚕️","🦷","🩺","👩‍⚕️"].sort(() => Math.random() - .5).forEach(face => {
+  const c = document.createElement("button");
+  c.type = "button";
+  c.textContent = "❔";
+  c.dataset.face = face;
+  c.onclick = () => {
+    if (open_.length === 2 || c.textContent !== "❔") return;
+    c.textContent = face;
+    open_.push(c);
+    if (open_.length < 2) return;
+    if (open_[0].dataset.face === open_[1].dataset.face) {
+      open_ = [];
+      if (++found === 3) setTimeout(startMole, 700);
+    } else {
+      setTimeout(() => { open_.forEach(x => x.textContent = "❔"); open_ = []; }, 800);
+    }
+  };
+  $("cards").appendChild(c);
+});
 
 const FACE = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460"><path d="M45 460q10-75 100-95h70q90 20 100 95z" fill="#4d3a3d"/><path d="M135 355h90l-5 40q-40 30-80 0z" fill="#d49468"/><path d="M118 368q10 55 62 75 52-20 62-75l48 27-35 65h-55l-20-25-20 25h-55l-35-65z" fill="#cbc2b4"/><ellipse cx="87" cy="215" rx="17" ry="30" fill="#d8976b"/><ellipse cx="273" cy="215" rx="17" ry="30" fill="#d8976b"/><path d="M93 150q5-65 87-65t87 65q6 75-8 130-20 80-79 90-59-10-79-90-14-55-8-130z" fill="#e2a679"/><path d="M97 165q3-45 17-55 66-22 132 0 14 10 17 55l8-55q-10-60-91-60t-91 60z" fill="#1b1412"/><g fill="#1b1412"><circle cx="96" cy="120" r="20"/><circle cx="92" cy="95" r="22"/><circle cx="108" cy="72" r="24"/><circle cx="132" cy="58" r="25"/><circle cx="160" cy="50" r="26"/><circle cx="190" cy="50" r="26"/><circle cx="218" cy="57" r="26"/><circle cx="244" cy="72" r="24"/><circle cx="262" cy="95" r="22"/><circle cx="264" cy="122" r="18"/><circle cx="118" cy="92" r="24"/><circle cx="150" cy="80" r="28"/><circle cx="185" cy="80" r="30"/><circle cx="220" cy="88" r="28"/><circle cx="244" cy="108" r="18"/></g><g fill="none" stroke="#3a2c27" stroke-width="3"><path d="M93 90a7 7 0 1 1 7 7"/><path d="M115 68a7 7 0 1 1 7 7"/><path d="M141 52a7 7 0 1 1 7 7"/><path d="M171 58a7 7 0 1 1 7 7"/><path d="M199 48a7 7 0 1 1 7 7"/><path d="M225 68a7 7 0 1 1 7 7"/><path d="M247 92a7 7 0 1 1 7 7"/><path d="M133 90a7 7 0 1 1 7 7"/><path d="M163 76a7 7 0 1 1 7 7"/><path d="M193 92a7 7 0 1 1 7 7"/><path d="M221 96a7 7 0 1 1 7 7"/></g><g fill="#5b432c" fill-opacity=".85" stroke="#c7a15a" stroke-width="4"><rect x="104" y="55" width="66" height="43" rx="18"/><rect x="190" y="55" width="66" height="43" rx="18"/><path d="M170 68q10-8 20 0" fill="none"/></g><path d="M112 185q22-17 54-6l-2 9q-27-6-52-3zM248 185q-22-17-54-6l2 9q27-6 52-3z" fill="#1b1412"/><g fill="#fbf4ee"><path d="M119 205q19-15 40 0-21 12-40 0zM201 205q21-15 40 0-19 12-40 0z"/></g><g fill="#3b2015"><circle cx="140" cy="204" r="8"/><circle cx="220" cy="204" r="8"/></g><path d="M118 203q21-17 42 0M200 203q21-17 42 0" fill="none" stroke="#2a1a13" stroke-width="4"/><path d="M172 200q-2 35-14 60 10 14 22 12 12 2 22-12-12-25-14-60" fill="none" stroke="#b97850" stroke-width="4" stroke-linecap="round"/><path d="M135 297q22-20 45-9 23-11 45 9-25-7-45 1-20-8-45-1z" fill="#241813"/><path d="M149 308q18-8 31-3 13-5 31 3-12 21-31 20-19 1-31-20z" fill="#c96f72"/><path d="M149 308q31 7 62 0" fill="none" stroke="#8f4248" stroke-width="3"/><path d="M140 340q40 24 80 0-5 30-40 31-35-1-40-31z" fill="#35251e"/></svg>`;
 function startMole() {
@@ -409,41 +551,71 @@ function startMole() {
   $("done").onclick = () => show("ask");
   draw();
 }
-</script>
-<script>
-const showPage = show;
-show = id => {
-  showPage(id);
-  [523, 784, 1047].forEach((f, i) => beep(f, i * 0.09, 0.18, "triangle"));
+
+let nos = 0;
+$("no").onclick = () => {
+  nos++;
+  $("dare").textContent = ["متأكدة؟ جربي تاني", "لأ برضه؟ فكري كويس", "إنتي بتستهبلي صح؟", "آخر فرصة ليكي", "مفيش لأ خلاص"][Math.min(nos - 1, 4)];
+  $("yes").style.padding = 14 + nos * 10 + "px";
+  $("no").style.transform = `translateX(${nos % 2 ? 30 : -30}%) scale(${Math.max(.4, 1 - nos * 0.12)})`;
+  if (nos >= 5) $("no").hidden = true;
 };
-document.addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (b && !b.closest("#holes, #balloons, .stage, #disc, #env")) beep(700, 0, 0.08, "sine");
-}, true);
-</script>
-<script>
-$("box").onclick = () => {
-  if (!$("box").classList.contains("open")) {
-    $("box").classList.add("open");
-    $("ringText").textContent = "دبلة مني ليكي.. دوسي عليها تاني عشان تلبسيها";
-    return;
+$("yes").onclick = () => show("ring");
+
+// تلبيس الدبلة في خطوة واحدة متصلة
+let ringDone = false;
+function putRingOnHer() {
+  if (ringDone) return;
+  ringDone = true;
+  const scene = $("ringScene");
+  $("ringAction").disabled = true;
+  $("ringText").textContent = "استني.. بلبسك الدبلة 💍";
+  scene.classList.add("putting-on");
+  setTimeout(() => {
+    scene.classList.remove("putting-on");
+    scene.classList.add("worn");
+    $("ringText").textContent = "لايقة عليكي أوي يا أحلى دكتورة 💍✨";
+    [660, 880, 1100, 1320].forEach((f, i) => beep(f, i * 0.12, 0.3, "triangle"));
+    $("ringNext").hidden = false;
+  }, 1050);
+}
+$("ringAction").onclick = putRingOnHer;
+$("ringScene").onclick = putRingOnHer;
+$("ringScene").onkeydown = e => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    putRingOnHer();
   }
-  $("box").hidden = true;
-  $("hand").hidden = false;
-  $("ringText").textContent = "دوسي على إيدك";
 };
-$("hand").onclick = () => {
-  if (!$("band").hidden) return;
-  $("band").hidden = false;
-  $("ringText").textContent = "لايقة عليكي أوي 💍";
-  [660, 880, 1100, 1320].forEach((f, i) => beep(f, i * 0.12, 0.3, "triangle"));
-  setTimeout(() => show("mail"), 2600);
+$("ringNext").onclick = () => show("mail");
+
+function openLetter() {
+  show("gift");
+  const chars = Array.from(MESSAGE);
+  let i = 0;
+  $("msg").textContent = "";
+  const w = setInterval(() => {
+    if (i >= chars.length) { clearInterval(w); return; }
+    $("msg").textContent += chars[i++];
+  }, 55);
+}
+$("env").onclick = () => {
+  $("env").disabled = true;
+  $("env").classList.add("open");
+  play(openSound);
+  party.muted = true;
+  play(party);
+  setTimeout(() => {
+    openLetter();
+    party.currentTime = 0;
+    party.muted = false;
+  }, 1900);
 };
-</script>
-<script>
+
 const JAR = ["نخرج سوا خروجة حلوة","أحضر يوم تخرجك وأقولك يا دكتورة 🎓","نتصور سوا صور كتير","نفضل نضحك سوا طول السنة 😂","نحقق أحلامنا سوا واحد واحد ✨"];
 let jarAt = 0;
 $("jar").onclick = () => { $("wish").textContent = JAR[jarAt++ % JAR.length]; };
+$("send").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent("أمنيتي: " + $("mywish").value); };
 </script>
 </body>
 </html>
