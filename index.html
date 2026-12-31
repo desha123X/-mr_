@@ -29,104 +29,52 @@ i{position:fixed;top:-20px;color:var(--red);opacity:.45;font-style:normal;pointe
 @media (prefers-reduced-motion:reduce){i{display:none}}
 textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--gold)}
 
-/* مشهد الدبلة: حركة واحدة متصلة يقرّب فيها مصطفى ويلبسها الدبلة */
+/* مشهد الدبلة بالصورة الكرتونية المولدة وحركة تلبيس واحدة */
 .ring-scene{
   position:relative;
   background:var(--paper);
   border:2px solid var(--gold);
   border-radius:18px;
-  padding:14px 10px 10px;
+  padding:10px;
   margin-top:12px;
   overflow:hidden;
   box-shadow:0 10px 24px #6b10391f;
 }
-.couple-svg{
+.ring-photo{
   width:100%;
   max-width:390px;
   height:auto;
   display:block;
   margin:0 auto;
+  border-radius:14px;
+  transition:transform .9s cubic-bezier(.22,1,.36,1),filter .6s ease;
 }
-.groom-group{
-  transform-box:fill-box;
-  transform-origin:center bottom;
-  transition:transform 1s cubic-bezier(.22,1,.36,1);
+.ring-scene.putting-on .ring-photo{
+  transform:scale(1.04);
 }
-.groom-arm{
-  transform-box:fill-box;
-  transform-origin:118px 258px;
-  transition:transform .85s ease;
+.ring-scene.worn .ring-photo{
+  transform:scale(1.02);
+  filter:drop-shadow(0 0 12px #ffd6e4);
 }
-.ring-mover{
+.ring-badge{
+  position:absolute;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%) translateY(10px);
   opacity:0;
-  transform-box:fill-box;
-  transform-origin:center;
-  transition:transform 1s cubic-bezier(.22,1,.36,1),opacity .3s ease;
+  background:#6b1039e6;
+  color:#fff5f8;
+  padding:6px 16px;
+  border-radius:999px;
+  font-size:1rem;
+  font-weight:700;
+  white-space:nowrap;
+  pointer-events:none;
+  transition:opacity .5s ease,transform .5s ease;
 }
-.band-on-finger{
-  opacity:0;
-  transition:opacity .45s ease;
-}
-.ring-spark{
-  opacity:0;
-  transform-box:fill-box;
-  transform-origin:center;
-}
-.floating-heart{
-  opacity:0;
-  transition:opacity .6s ease;
-}
-.lid-group{
-  transform-box:fill-box;
-  transform-origin:left bottom;
-  transition:transform .45s ease;
-}
-
-/* حالة الفتح والتلبيس في خطوة واحدة */
-.ring-scene.putting-on .lid-group{
-  transform:rotate(-38deg) translateY(-6px);
-}
-.ring-scene.putting-on .groom-group{
-  transform:translateX(30px);
-}
-.ring-scene.putting-on .groom-arm{
-  transform:translate(26px,-10px) rotate(8deg);
-}
-.ring-scene.putting-on .ring-mover{
+.ring-scene.worn .ring-badge{
   opacity:1;
-  transform:translate(32px,-36px) scale(1.08);
-}
-.ring-scene.worn .lid-group{
-  transform:rotate(-38deg) translateY(-6px);
-}
-.ring-scene.worn .groom-group{
-  transform:translateX(30px);
-}
-.ring-scene.worn .groom-arm{
-  transform:translate(26px,-10px) rotate(8deg);
-}
-.ring-scene.worn .ring-mover{
-  opacity:0;
-}
-.ring-scene.worn .band-on-finger{
-  opacity:1;
-}
-.ring-scene.worn .ring-spark{
-  opacity:1;
-  animation:sparkle 1.2s ease-in-out infinite;
-}
-.ring-scene.worn .floating-heart{
-  opacity:1;
-  animation:floatUp 2.2s ease-in-out infinite;
-}
-
-@keyframes sparkle{
-  0%,100%{transform:scale(.85) rotate(0deg)}
-  50%{transform:scale(1.28) rotate(18deg)}
-}
-@keyframes floatUp{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-8px)}
+  transform:translateX(-50%) translateY(0);
 }
 
 #env{position:relative;display:block;width:260px;height:170px;margin:120px auto 20px;padding:0;border:0;background:var(--red);perspective:600px;animation:none}
@@ -192,89 +140,11 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 
   <section id="ring" hidden>
     <h1>في حاجة ليكي</h1>
-    <p id="ringText">دوسي مرة واحدة ألبسك الدبلة 💍</p>
+    <p id="ringText">دوسي مرة واحدة ألبسها الدبلة 💍</p>
     <div class="ring-scene" id="ringScene" role="button" tabindex="0" aria-label="تلبيس الدبلة">
-      <svg class="couple-svg" viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
-        <g class="floating-heart" fill="#d6336c">
-          <path d="M210 56c-8-12-26-10-28 5-2 13 13 24 28 35 15-11 30-22 28-35-2-15-20-17-28-5z"/>
-          <path d="M355 44c-5-8-17-7-18 3-1 9 8 16 18 23 10-7 19-14 18-23-1-10-13-11-18-3z" opacity=".75"/>
-          <path d="M62 52c-5-8-17-7-18 3-1 9 8 16 18 23 10-7 19-14 18-23-1-10-13-11-18-3z" opacity=".75"/>
-        </g>
-
-        <!-- شخصية مصطفى -->
-        <g class="groom-group" id="groom">
-          <path d="M12 340q8-62 78-78h56q70 16 78 78z" fill="#4d3a3d"/>
-          <path d="M84 252h72l-4 32q-32 24-64 0z" fill="#d49468"/>
-          <path d="M70 264q8 44 50 60 42-16 50-60l38 22-28 54h-44l-16-20-16 20H56l-28-54z" fill="#cbc2b4"/>
-          <ellipse cx="46" cy="148" rx="13" ry="23" fill="#d8976b"/>
-          <ellipse cx="194" cy="148" rx="13" ry="23" fill="#d8976b"/>
-          <path d="M51 98q4-50 69-50t69 50q5 58-6 102-16 62-63 70-47-8-63-70-11-44-6-102z" fill="#e2a679"/>
-          <path d="M54 110q2-36 14-44 52-18 104 0 11 8 14 44l6-44q-8-48-74-48t-74 48z" fill="#1b1412"/>
-          <g fill="#1b1412">
-            <circle cx="54" cy="75" r="15"/><circle cx="52" cy="56" r="17"/><circle cx="64" cy="39" r="18"/>
-            <circle cx="83" cy="28" r="19"/><circle cx="105" cy="22" r="20"/><circle cx="129" cy="22" r="20"/>
-            <circle cx="151" cy="28" r="20"/><circle cx="171" cy="39" r="18"/><circle cx="185" cy="56" r="17"/>
-            <circle cx="187" cy="76" r="14"/><circle cx="72" cy="54" r="18"/><circle cx="97" cy="45" r="22"/>
-            <circle cx="125" cy="45" r="23"/><circle cx="153" cy="51" r="22"/><circle cx="172" cy="66" r="14"/>
-          </g>
-          <g fill="#5b432c" fill-opacity=".85" stroke="#c7a15a" stroke-width="3.5">
-            <rect x="61" y="26" width="52" height="34" rx="14"/>
-            <rect x="129" y="26" width="52" height="34" rx="14"/>
-            <path d="M113 36q7-6 16 0" fill="none"/>
-          </g>
-          <path d="M67 125q17-13 42-5l-2 7q-21-5-40-2zM173 125q-17-13-42-5l2 7q21-5 40-2z" fill="#1b1412"/>
-          <path d="M114 138q-2 27-11 47 8 11 17 9 9 2 17-9-9-20-11-47" fill="none" stroke="#b97850" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M98 228q22 15 44 0-3 20-22 21-19-1-22-21z" fill="#35251e"/>
-          <g class="groom-arm">
-            <path d="M135 275 Q176 266 205 238" fill="none" stroke="#4d3a3d" stroke-width="26" stroke-linecap="round"/>
-            <ellipse cx="212" cy="233" rx="16" ry="12" fill="#e2a679"/>
-          </g>
-        </g>
-
-        <!-- شخصية رمرومتي -->
-        <g id="bride">
-          <path d="M236 105 q-6 95 14 155 q36 18 82 14 q28-10 26-165 z" fill="#6b4435"/>
-          <path d="M214 340 q8-58 76-74 h54 q64 16 72 74 z" fill="#4f7ea8"/>
-          <path d="M278 268 h78 l-8 72 h-62 z" fill="#231f20"/>
-          <path d="M266 270 l24 44 26-26 26 26 24-44" fill="none" stroke="#395e80" stroke-width="4"/>
-          <rect x="296" y="220" width="42" height="54" rx="18" fill="#f3c5b2"/>
-          <path d="M254 108 q4-54 63-54 t63 54 q6 66-10 112-18 46-53 50-35-4-53-50-16-46-10-112z" fill="#f7d0bf"/>
-          <path d="M252 122 q16-66 65-72 q52 6 65 72 q-10-26-28-36 q-26 20-37 32 q-15-24-37-36 q-16 14-28 40z" fill="#6b4435"/>
-          <path d="M275 148 q16-10 34 0" fill="none" stroke="#5b3b2f" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M325 148 q18-10 34 0" fill="none" stroke="#5b3b2f" stroke-width="3.5" stroke-linecap="round"/>
-          <ellipse cx="292" cy="162" rx="11" ry="7.5" fill="#fff"/>
-          <ellipse cx="342" cy="162" rx="11" ry="7.5" fill="#fff"/>
-          <circle cx="292" cy="162" r="5.5" fill="#7c966a"/>
-          <circle cx="342" cy="162" r="5.5" fill="#7c966a"/>
-          <circle cx="292" cy="162" r="2.5" fill="#221b18"/>
-          <circle cx="342" cy="162" r="2.5" fill="#221b18"/>
-          <ellipse cx="274" cy="182" rx="12" ry="6" fill="#e58c9b" opacity=".45"/>
-          <ellipse cx="360" cy="182" rx="12" ry="6" fill="#e58c9b" opacity=".45"/>
-          <path d="M300 206 q17 15 34 0 q-17 7-34 0z" fill="#c76878"/>
-          <path d="M266 286 Q236 266 216 244" fill="none" stroke="#f7d0bf" stroke-width="20" stroke-linecap="round"/>
-          <ellipse cx="212" cy="239" rx="13" ry="9" fill="#f7d0bf"/>
-          <g class="band-on-finger">
-            <ellipse cx="214" cy="239" rx="5" ry="9" fill="none" stroke="#f2b705" stroke-width="3.5"/>
-            <polygon points="214,225 220,231 214,237 208,231" fill="#8be9fd" stroke="#fff" stroke-width="1"/>
-          </g>
-        </g>
-
-        <!-- علبة الدبلة والدبلة المتحركة -->
-        <g transform="translate(178,274)">
-          <rect x="0" y="18" width="64" height="34" rx="7" fill="#a80f1c"/>
-          <rect x="6" y="23" width="52" height="10" rx="4" fill="#f3eadb"/>
-          <g class="lid-group">
-            <rect x="0" y="2" width="64" height="18" rx="6" fill="#d6336c" stroke="#f3eadb" stroke-width="2"/>
-          </g>
-          <g class="ring-mover">
-            <ellipse cx="32" cy="14" rx="7" ry="11" fill="none" stroke="#f2b705" stroke-width="4"/>
-            <polygon points="32,-2 40,6 32,14 24,6" fill="#8be9fd" stroke="#fff" stroke-width="1.2"/>
-          </g>
-          <g class="ring-spark" transform="translate(32,-12)">
-            <path d="M0-14 L3-3 L14 0 L3 3 L0 14 L-3 3 L-14 0 L-3-3 Z" fill="#fff7b2"/>
-          </g>
-        </g>
-      </svg>
+      <!-- ارفع الصورة المرفقة باسم couple-ring.jpg بجانب index.html على GitHub -->
+      <img class="ring-photo" src="couple-ring.jpg" alt="رسمة كرتونية لمصطفى وهو يلبس رمرومتي الدبلة">
+      <div class="ring-badge">مبروك يا أحلى دكتورة 💍✨</div>
     </div>
     <button id="ringAction" type="button">ألبسها الدبلة 💍</button>
     <button id="ringNext" type="button" hidden>افتحي الجواب 💌</button>
@@ -562,22 +432,21 @@ $("no").onclick = () => {
 };
 $("yes").onclick = () => show("ring");
 
-// تلبيس الدبلة في خطوة واحدة متصلة
 let ringDone = false;
 function putRingOnHer() {
   if (ringDone) return;
   ringDone = true;
   const scene = $("ringScene");
   $("ringAction").disabled = true;
-  $("ringText").textContent = "استني.. بلبسك الدبلة 💍";
+  $("ringText").textContent = "استني.. بلبسها الدبلة 💍";
   scene.classList.add("putting-on");
   setTimeout(() => {
     scene.classList.remove("putting-on");
     scene.classList.add("worn");
-    $("ringText").textContent = "لايقة عليكي أوي يا أحلى دكتورة 💍✨";
+    $("ringText").textContent = "لايقة عليها أوي يا أحلى دكتورة 💍✨";
     [660, 880, 1100, 1320].forEach((f, i) => beep(f, i * 0.12, 0.3, "triangle"));
     $("ringNext").hidden = false;
-  }, 1050);
+  }, 900);
 }
 $("ringAction").onclick = putRingOnHer;
 $("ringScene").onclick = putRingOnHer;
