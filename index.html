@@ -510,11 +510,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 
         <g class="pk-keeper pk-body-idle" id="pkKeeper">
           <circle cx="180" cy="48" r="13" fill="#e2a679"/>
-          <path d="M167 44 Q162 31 172 30 Q179 22 188 29 Q198 32 193 44 Q187 38 180 40 Q173 38 167 44 Z" fill="#1b1412"/>
-          <circle cx="170" cy="36" r="4.2" fill="#1b1412"/>
-          <circle cx="177" cy="31" r="4.8" fill="#1b1412"/>
-          <circle cx="185" cy="31" r="4.8" fill="#1b1412"/>
-          <circle cx="191" cy="37" r="4" fill="#1b1412"/>
+          <path d="M167 44 Q180 30 193 44 Z" fill="#1b1412"/>
           <circle cx="175" cy="48" r="2.2" fill="#1b1412"/><circle cx="185" cy="48" r="2.2" fill="#1b1412"/>
           <path d="M180 48 L178 54 L182 54" fill="none" stroke="#b97850" stroke-width="1.8" stroke-linecap="round"/>
           <path d="M175 58 Q180 61 185 58" fill="none" stroke="#241813" stroke-width="1.6"/>
@@ -607,10 +603,8 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
             <line x1="82" y1="51" x2="88" y2="51" stroke="#c7a15a" stroke-width="3"/>
             <ellipse cx="73" cy="95" rx="6" ry="4" fill="#fff"/>
             <ellipse cx="97" cy="95" rx="6" ry="4" fill="#fff"/>
-            <circle cx="73" cy="95" r="3.6" fill="#2b7de9"/>
-            <circle cx="97" cy="95" r="3.6" fill="#2b7de9"/>
-            <circle cx="74.3" cy="93.7" r="1.2" fill="#e6f2ff"/>
-            <circle cx="98.3" cy="93.7" r="1.2" fill="#e6f2ff"/>
+            <circle cx="73" cy="95" r="3.5" fill="#4f7d58"/>
+            <circle cx="97" cy="95" r="3.5" fill="#4f7d58"/>
             <path d="M85 95 L82 105 L88 105" fill="none" stroke="#c9857d" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M78 113 Q85 118 92 113" fill="none" stroke="#b3626d" stroke-width="2.5" stroke-linecap="round"/>
           </g>
@@ -621,13 +615,9 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
         </svg>
 
         <svg class="character boy-char pk-body-idle" id="boyChar" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 270 Q38 162 85 162 Q132 162 148 270 Z" fill="#102542"/>
-          <polygon points="62,165 85,235 108,165" fill="#ffffff"/>
-          <polygon points="62,165 85,205 74,165" fill="#1b3b6f"/>
-          <polygon points="108,165 85,205 96,165" fill="#1b3b6f"/>
-          <polygon points="85,178 79,212 85,228 91,212" fill="#d4a017"/>
-          <circle cx="85" cy="176" r="5" fill="#b8860b"/>
-          <rect x="52" y="218" width="66" height="52" rx="6" fill="#0d1b2a"/>
+          <path d="M25 270 Q45 160 85 160 T145 270 Z" fill="#004d98"/>
+          <path d="M60 165 L110 165 L110 270 L60 270 Z" fill="#a50044"/>
+          <rect x="55" y="212" width="60" height="58" fill="#17171a"/>
           <ellipse cx="50" cy="115" rx="12" ry="18" fill="#d8976b"/>
           <ellipse cx="120" cy="115" rx="12" ry="18" fill="#d8976b"/>
           <path d="M52 82 Q35 45 85 45 T118 82 Z" fill="#1b1412"/>
@@ -640,7 +630,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
           <path d="M85 92 L81 108 L89 108" fill="none" stroke="#b97850" stroke-width="2.8" stroke-linecap="round"/>
           <path d="M75 121 Q85 126 95 121" fill="none" stroke="#35251e" stroke-width="2"/>
           <g class="box-hand">
-            <path d="M120 165 Q145 155 162 165" fill="none" stroke="#102542" stroke-width="15" stroke-linecap="round"/>
+            <path d="M120 165 Q145 155 162 165" fill="none" stroke="#004d98" stroke-width="15" stroke-linecap="round"/>
             <circle cx="162" cy="165" r="9" fill="#e2a679"/>
             <path d="M156 150 H174 V168 H156 Z" fill="#a80f1c"/>
             <path d="M154 144 H176 V152 H154 Z" fill="#d6336c"/>
@@ -907,74 +897,30 @@ function checkWin(mark) {
   return null;
 }
 
-function renderXO(winLine = null) {
-  const boardEl = $("xoBoard");
-  boardEl.innerHTML = "";
-  xoBoard.forEach((mark, i) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "xo-cell" +
-      (mark === "X" ? " mark-x" : mark === "O" ? " mark-o" : "") +
-      (winLine && winLine.includes(i) ? " win" : "");
-    btn.textContent = mark === "X" ? "❌" : mark === "O" ? "⭕" : "";
-    btn.disabled = Boolean(mark) || xoLocked || Boolean(winLine);
-    btn.onclick = () => onPlayerXO(i);
-    boardEl.appendChild(btn);
-  });
+function renderXO() {
+  const cells = $("xoBoard").children;
+  for (let i = 0; i < 9; i++) {
+    const val = xoBoard[i];
+    cells[i].classList.remove("mark-x", "mark-o");
+    cells[i].disabled = Boolean(val) || xoLocked;
+    cells[i].textContent = val;
+    if (val === "X") cells[i].classList.add("mark-x");
+    if (val === "O") cells[i].classList.add("mark-o");
+  }
 }
 
-function bestBotMove() {
-  for (const mark of ["O", "X"]) {
-    for (let i = 0; i < 9; i++) {
-      if (!xoBoard[i]) {
-        xoBoard[i] = mark;
-        const win = checkWin(mark);
-        xoBoard[i] = "";
-        if (win) return i;
-      }
+function riggedOMove() {
+  for (const line of WIN_LINES) {
+    const marks = line.map(i => xoBoard[i]);
+    if (marks.filter(m => m === "O").length === 2 && marks.includes("")) {
+      return line[marks.indexOf("")];
     }
   }
   if (!xoBoard[4]) return 4;
-  const empty = xoBoard.map((v, i) => v ? -1 : i).filter(i => i >= 0);
-  return empty[Math.floor(Math.random() * empty.length)];
-}
-
-function onPlayerXO(i) {
-  if (xoBoard[i] || xoLocked) return;
-  xoBoard[i] = "X";
-  const playerWin = checkWin("X");
-  renderXO(playerWin);
-  if (playerWin) {
-    xoLocked = true;
-    $("xoStatus").textContent = "مبروك يا دكتورة! كسبتيني بجدارة 👏";
-    $("xoNext").hidden = false;
-    return;
+  for (const c of [0, 2, 6, 8, 1, 3, 5, 7]) {
+    if (!xoBoard[c]) return c;
   }
-  if (xoBoard.every(Boolean)) {
-    $("xoStatus").textContent = "تعادل! جربي تاني عشان تعدي";
-    setTimeout(initXO, 900);
-    return;
-  }
-  xoLocked = true;
-  $("xoStatus").textContent = "دور مصطفى..";
-  setTimeout(() => {
-    const moveIdx = bestBotMove();
-    if (moveIdx !== undefined) xoBoard[moveIdx] = "O";
-    const botWin = checkWin("O");
-    renderXO(botWin);
-    if (botWin) {
-      $("xoStatus").textContent = "كسبتك المرة دي 😂 جربي تاني";
-      setTimeout(initXO, 1000);
-      return;
-    }
-    if (xoBoard.every(Boolean)) {
-      $("xoStatus").textContent = "تعادل! نعيد الجيم";
-      setTimeout(initXO, 900);
-      return;
-    }
-    xoLocked = false;
-    $("xoStatus").textContent = "دورك.. جربي تكسبيني لو تقدري 😉";
-  }, 350);
+  return -1;
 }
 
 function initXO() {
@@ -982,356 +928,470 @@ function initXO() {
   xoLocked = false;
   $("xoNext").hidden = true;
   $("xoStatus").textContent = "دورك.. جربي تكسبيني لو تقدري 😉";
+  const board = $("xoBoard");
+  board.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "xo-cell";
+    btn.onclick = () => {
+      if (xoLocked || xoBoard[i]) return;
+      xoBoard[i] = "X";
+      xoLocked = true;
+      renderXO();
+
+      if (checkWin("X")) {
+        $("xoStatus").textContent = "ثواني.. رمرومتي بتقلب الطاولة 😂";
+      }
+
+      setTimeout(() => {
+        const oIdx = riggedOMove();
+        if (oIdx !== -1) xoBoard[oIdx] = "O";
+        renderXO();
+        const oLine = checkWin("O");
+        if (oLine) {
+          oLine.forEach(idx => board.children[idx].classList.add("win"));
+          $("xoStatus").textContent = "مبروك يا رمرومتي.. كسبتيني كالعادة 👑";
+          $("xoNext").hidden = false;
+          [660, 880, 1175].forEach((f, idx) => beep(f, idx * 0.1, 0.22, "triangle"));
+          return;
+        }
+        if (xoBoard.every(Boolean)) {
+          const lastX = xoBoard.lastIndexOf("X");
+          if (lastX !== -1) xoBoard[lastX] = "O";
+          renderXO();
+          $("xoStatus").textContent = "مفيش تعادل.. رمرومتي هي اللي كسبت 👑";
+          $("xoNext").hidden = false;
+          return;
+        }
+        xoLocked = false;
+        renderXO();
+        $("xoStatus").textContent = "دورك تاني.. حاسة إنك هتكسبيني؟";
+      }, 420);
+    };
+    board.appendChild(btn);
+  }
   renderXO();
 }
-$("xoNext").onclick = () => { show("pk"); initPK(); };
 
-/* ركلات برشلونة */
-let pkShot = 0, pkGoals = 0, pkSaves = 0, pkBusy = false, pkResults = [];
+const PK_PLAN = ["save", "goal", "save", "goal", "goal"];
+let pkShot = 0, pkSaves = 0, pkGoals = 0, pkBusy = false;
 
 function initPK() {
-  pkShot = 0; pkGoals = 0; pkSaves = 0; pkBusy = false; pkResults = [];
+  pkShot = 0; pkSaves = 0; pkGoals = 0; pkBusy = false;
   $("pkNext").hidden = true;
   $("pkRight").disabled = false;
   $("pkLeft").disabled = false;
   $("pkRound").textContent = "كورة 1 من 5";
   $("pkScore").textContent = "رمرومتي: 0 | صداتك: 0";
   $("pkStatus").textContent = "اختاري يمين أو شمال.. أنا هصد منها اتنين وأسيبها في اتنين 😉";
-  $("pkDots").innerHTML = Array.from({ length: 5 }, () => `<span class="pk-dot">•</span>`).join("");
-  resetPKScene();
-}
-
-function resetPKScene() {
-  $("pkBall").style.transform = "translate(0,0)";
   $("pkKeeper").style.transform = "translate(0,0)";
-  $("pkShooterLeg").classList.remove("kick");
+  $("pkBall").style.transform = "translate(0,0)";
+  const dots = $("pkDots");
+  dots.innerHTML = "";
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement("span");
+    d.className = "pk-dot";
+    d.textContent = i + 1;
+    dots.appendChild(d);
+  }
 }
 
-function shootPK(side) {
+function shootPK(chosenDir) {
   if (pkBusy || pkShot >= 5) return;
   pkBusy = true;
-  $("pkShooterLeg").classList.add("kick");
+  const outcome = PK_PLAN[pkShot];
+  const keeperDir = outcome === "save" ? chosenDir : (chosenDir === "right" ? "left" : "right");
+  const dxBall = chosenDir === "right" ? 88 : -88;
+  const dxKeeper = keeperDir === "right" ? 78 : -78;
+  const dyBall = outcome === "save" ? -122 : -136;
 
-  const keeperSave = (pkSaves < 2 && (pkShot === 1 || pkShot === 3 || Math.random() < 0.45));
-  const keeperSide = keeperSave ? side : (side === "right" ? "left" : "right");
-
-  const ballX = side === "right" ? 78 : -78;
-  const keepX = keeperSide === "right" ? 56 : -56;
-
-  $("pkBall").style.transform = `translate(${ballX}px, -112px) scale(.85)`;
-  $("pkKeeper").style.transform = `translate(${keepX}px, -6px)`;
+  $("pkShooterLeg")?.classList.add("kick");
+  $("pkKeeper").style.transform = `translate(${dxKeeper}px,-6px)`;
+  $("pkBall").style.transform = `translate(${dxBall}px,${dyBall}px) scale(.85)`;
 
   setTimeout(() => {
-    pkShot++;
-    const dots = $("pkDots").children;
-    if (keeperSave) {
+    $("pkShooterLeg")?.classList.remove("kick");
+    const dot = $("pkDots").children[pkShot];
+    if (outcome === "save") {
       pkSaves++;
-      pkResults.push("saved");
-      dots[pkShot - 1].className = "pk-dot saved";
-      dots[pkShot - 1].textContent = "🧤";
-      $("pkStatus").textContent = "صديتها يا مصطفى! 😂";
+      dot.classList.add("saved");
+      dot.textContent = "🧤";
+      beep(340, 0, 0.16, "sawtooth");
+      $("pkStatus").textContent = `صديتها يا دكتورة! 🧤 (${pkSaves}/2 صدات)`;
     } else {
       pkGoals++;
-      pkResults.push("goal");
-      dots[pkShot - 1].className = "pk-dot goal";
-      dots[pkShot - 1].textContent = "⚽";
-      $("pkStatus").textContent = "جوووول! أحلى هدف في 2027 ⚽";
+      dot.classList.add("goal");
+      dot.textContent = "⚽";
+      [587, 784, 1047].forEach((f, i) => beep(f, i * 0.08, 0.2, "triangle"));
+      $("pkStatus").textContent = pkShot === 4
+        ? "جووووول الحسم! رمرومتي كسبت الماتش 3-2 👑⚽"
+        : `جووووول! عدت مني (${pkGoals} أهداف)`;
     }
+
+    pkShot++;
     $("pkScore").textContent = `رمرومتي: ${pkGoals} | صداتك: ${pkSaves}`;
 
+    if (pkShot >= 5) {
+      $("pkRight").disabled = true;
+      $("pkLeft").disabled = true;
+      $("pkNext").hidden = false;
+      pkBusy = false;
+      return;
+    }
+
+    $("pkRound").textContent = `كورة ${pkShot + 1} من 5`;
     setTimeout(() => {
-      resetPKScene();
-      if (pkShot >= 5) {
-        $("pkRight").disabled = true;
-        $("pkLeft").disabled = true;
-        $("pkRound").textContent = "خلص الماتش!";
-        $("pkNext").hidden = false;
-      } else {
-        $("pkRound").textContent = `كورة ${pkShot + 1} من 5`;
-        pkBusy = false;
-      }
-    }, 650);
-  }, 480);
+      $("pkKeeper").style.transform = "translate(0,0)";
+      $("pkBall").style.transform = "translate(0,0)";
+      pkBusy = false;
+    }, 520);
+  }, 460);
 }
-$("pkRight").onclick = () => shootPK("right");
-$("pkLeft").onclick = () => shootPK("left");
-$("pkNext").onclick = () => { show("offside"); startOffside(); };
 
-/* اصطياد الكارت الأحمر */
-let offInterval, offSpawn, offScore = 0, offLeft = 5.0;
-
-function startOffside() {
-  clearInterval(offInterval);
-  clearInterval(offSpawn);
-  offScore = 0;
-  offLeft = 5.0;
+let offTimerId, offSpawnId, offHits = 0, offLeft = 5, offActive = false;
+function initOffside() {
+  clearInterval(offTimerId);
+  clearInterval(offSpawnId);
+  offHits = 0; offLeft = 5; offActive = true;
   $("offNext").hidden = true;
-  $("offArena").innerHTML = "";
   $("offScore").textContent = "الهدف: 0 / 3";
   $("offTimer").textContent = "الوقت: 5.0ث";
   $("offStatus").textContent = "القطي 3 من 🦷 و⚽ وابعدي عن 🟨 و💔";
+  $("offArena").innerHTML = "";
 
-  const pool = [
-    { icon: "🦷", good: true },
-    { icon: "⚽", good: true },
-    { icon: "🟨", good: false },
-    { icon: "💔", good: false }
-  ];
-
-  offSpawn = setInterval(() => {
-    if ($("offside").hidden) return;
-    const item = pool[Math.floor(Math.random() * pool.length)];
+  const spawn = () => {
+    if (!offActive) return;
+    const pool = ["🦷", "⚽", "🦷", "⚽", "🟨", "💔"];
+    const icon = pool[Math.floor(Math.random() * pool.length)];
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "offside-token";
-    btn.textContent = item.icon;
-    btn.style.left = (15 + Math.random() * 70) + "%";
+    btn.textContent = icon;
+    btn.style.left = (16 + Math.random() * 68) + "%";
     btn.style.top = (18 + Math.random() * 64) + "%";
     btn.onclick = () => {
+      if (!offActive) return;
       btn.remove();
-      if (item.good) {
-        offScore++;
-        $("offScore").textContent = `الهدف: ${offScore} / 3`;
-        if (offScore >= 3) finishOffside(true);
+      if (icon === "🦷" || icon === "⚽") {
+        offHits++;
+        $("offScore").textContent = `الهدف: ${offHits} / 3`;
+        beep(740, 0, 0.14, "triangle");
+        if (offHits >= 3) {
+          offActive = false;
+          clearInterval(offTimerId);
+          clearInterval(offSpawnId);
+          $("offStatus").textContent = "مفيش تسلل يا دكتورة! 👑";
+          $("offNext").hidden = false;
+        }
       } else {
-        offScore = Math.max(0, offScore - 1);
-        $("offScore").textContent = `الهدف: ${offScore} / 3`;
-        $("offStatus").textContent = "كارت أحمر! ابعدي عن 🟨 و💔";
+        beep(220, 0, 0.18, "sawtooth");
+        $("offStatus").textContent = "كارت! 😂 جربي تاني";
+        setTimeout(initOffside, 650);
       }
     };
     $("offArena").appendChild(btn);
-    setTimeout(() => btn.remove(), 1400);
-  }, 420);
+    setTimeout(() => btn.remove(), 1250);
+  };
 
-  offInterval = setInterval(() => {
-    offLeft = Math.max(0, offLeft - 0.1);
+  spawn();
+  offSpawnId = setInterval(spawn, 560);
+  const start = Date.now();
+  offTimerId = setInterval(() => {
+    if (!offActive) return;
+    offLeft = Math.max(0, 5 - (Date.now() - start) / 1000);
     $("offTimer").textContent = `الوقت: ${offLeft.toFixed(1)}ث`;
-    if (offLeft <= 0) finishOffside(offScore >= 3);
+    if (offLeft <= 0) {
+      offActive = false;
+      clearInterval(offTimerId);
+      clearInterval(offSpawnId);
+      $("offStatus").textContent = "الوقت خلص.. جولة تانية يلا!";
+      setTimeout(initOffside, 650);
+    }
   }, 100);
 }
 
-function finishOffside(won) {
-  clearInterval(offInterval);
-  clearInterval(offSpawn);
-  $("offArena").innerHTML = "";
-  if (won) {
-    $("offStatus").textContent = "عاش يا دكتورة! عديتي التسلل 👏";
-    $("offNext").hidden = false;
-  } else {
-    $("offStatus").textContent = "الوقت خلص.. جربي تاني!";
-    setTimeout(startOffside, 900);
-  }
-}
-$("offNext").onclick = () => show("mole");
+$("pkRight").onclick = () => shootPK("right");
+$("pkLeft").onclick = () => shootPK("left");
+$("pkNext").onclick = () => { show("offside"); initOffside(); };
+$("offNext").onclick = () => startMole();
+$("xoNext").onclick = () => { show("pk"); initPK(); };
 
-/* لعبة الوش */
-let faceMode = "slap", hitFlash = 0, pullOffset = { x: 0, y: 0 }, draggingFace = false;
-const faceCanvas = $("face");
-const fctx = faceCanvas.getContext("2d");
+const FACE = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460"><path d="M45 460q10-75 100-95h70q90 20 100 95z" fill="#4d3a3d"/><path d="M135 355h90l-5 40q-40 30-80 0z" fill="#d49468"/><path d="M118 368q10 55 62 75 52-20 62-75l48 27-35 65h-55l-20-25-20 25h-55l-35-65z" fill="#cbc2b4"/><ellipse cx="87" cy="215" rx="17" ry="30" fill="#d8976b"/><ellipse cx="273" cy="215" rx="17" ry="30" fill="#d8976b"/><path d="M93 150q5-65 87-65t87 65q6 75-8 130-20 80-79 90-59-10-79-90-14-55-8-130z" fill="#e2a679"/><path d="M97 165q3-45 17-55 66-22 132 0 14 10 17 55l8-55q-10-60-91-60t-91 60z" fill="#1b1412"/><g fill="#1b1412"><circle cx="96" cy="120" r="20"/><circle cx="92" cy="95" r="22"/><circle cx="108" cy="72" r="24"/><circle cx="132" cy="58" r="25"/><circle cx="160" cy="50" r="26"/><circle cx="190" cy="50" r="26"/><circle cx="218" cy="57" r="26"/><circle cx="244" cy="72" r="24"/><circle cx="262" cy="95" r="22"/><circle cx="264" cy="122" r="18"/><circle cx="118" cy="92" r="24"/><circle cx="150" cy="80" r="28"/><circle cx="185" cy="80" r="30"/><circle cx="220" cy="88" r="28"/><circle cx="244" cy="108" r="18"/></g><g fill="none" stroke="#3a2c27" stroke-width="3"><path d="M93 90a7 7 0 1 1 7 7"/><path d="M115 68a7 7 0 1 1 7 7"/><path d="M141 52a7 7 0 1 1 7 7"/><path d="M171 58a7 7 0 1 1 7 7"/><path d="M199 48a7 7 0 1 1 7 7"/><path d="M225 68a7 7 0 1 1 7 7"/><path d="M247 92a7 7 0 1 1 7 7"/><path d="M133 90a7 7 0 1 1 7 7"/><path d="M163 76a7 7 0 1 1 7 7"/><path d="M193 92a7 7 0 1 1 7 7"/><path d="M221 96a7 7 0 1 1 7 7"/></g><g fill="#f7efe6" fill-opacity=".92" stroke="#c7a15a" stroke-width="4"><rect x="104" y="55" width="66" height="43" rx="18"/><rect x="190" y="55" width="66" height="43" rx="18"/><path d="M170 68q10-8 20 0" fill="none"/></g><path d="M112 185q22-17 54-6l-2 9q-27-6-52-3zM248 185q-22-17-54-6l2 9q27-6 52-3z" fill="#1b1412"/><g fill="#fbf4ee"><path d="M119 205q19-15 40 0-21 12-40 0zM201 205q21-15 40 0-19 12-40 0z"/></g><g fill="#3b2015"><circle cx="140" cy="204" r="8"/><circle cx="220" cy="204" r="8"/></g><path d="M118 203q21-17 42 0M200 203q21-17 42 0" fill="none" stroke="#2a1a13" stroke-width="4"/><path d="M172 200q-2 35-14 60 10 14 22 12 12 2 22-12-12-25-14-60" fill="none" stroke="#b97850" stroke-width="4" stroke-linecap="round"/><path d="M135 297q22-20 45-9 23-11 45 9-25-7-45 1-20-8-45-1z" fill="#241813"/><path d="M149 308q18-8 31-3 13-5 31 3-12 21-31 20-19 1-31-20z" fill="#c96f72"/><path d="M149 308q31 7 62 0" fill="none" stroke="#8f4248" stroke-width="3"/><path d="M140 340q40 24 80 0-5 30-40 31-35-1-40-31z" fill="#35251e"/></svg>`;
 
-function drawFace() {
-  fctx.clearRect(0, 0, faceCanvas.width, faceCanvas.height);
-  const cx = 180 + pullOffset.x;
-  const cy = 220 + pullOffset.y;
-
-  fctx.fillStyle = hitFlash > 0 ? "#ffccd5" : "#e2a679";
-  fctx.beginPath();
-  fctx.ellipse(cx, cy, 92, 118, 0, 0, Math.PI * 2);
-  fctx.fill();
-  fctx.lineWidth = 4;
-  fctx.strokeStyle = "#6b1039";
-  fctx.stroke();
-
-  fctx.fillStyle = "#1b1412";
-  fctx.beginPath();
-  fctx.arc(cx - 34, cy - 18, hitFlash > 0 ? 4 : 9, 0, Math.PI * 2);
-  fctx.arc(cx + 34, cy - 18, hitFlash > 0 ? 4 : 9, 0, Math.PI * 2);
-  fctx.fill();
-
-  fctx.beginPath();
-  if (hitFlash > 0) fctx.arc(cx, cy + 42, 18, 0, Math.PI * 2);
-  else fctx.arc(cx, cy + 32, 26, 0.15 * Math.PI, 0.85 * Math.PI);
-  fctx.stroke();
-
-  if (hitFlash > 0) {
-    fctx.font = "46px sans-serif";
-    fctx.fillText(faceMode === "slap" ? "👋" : faceMode === "box" ? "🥊" : "🤏", cx + 45, cy - 45);
-    hitFlash--;
-    requestAnimationFrame(drawFace);
-  }
-}
-
-document.querySelectorAll("#mole [data-mode]").forEach(btn => {
-  btn.onclick = () => {
-    faceMode = btn.dataset.mode;
-    faceCanvas.hidden = false;
-    $("done").hidden = false;
-    $("tip").textContent = faceMode === "pull" ? "اسحبي وشه يمين وشمال" : "دوسي على وشه براحتك";
-    drawFace();
+function startMole() {
+  show("mole");
+  const cv = $("face"), g = cv.getContext("2d");
+  const skin = document.createElement("canvas"), sg = skin.getContext("2d");
+  skin.width = 360; skin.height = 460;
+  const img = new Image();
+  img.onload = () => sg.drawImage(img, 0, 0, 360, 460);
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(FACE);
+  let mode = "", count = 0, ax = 180, ay = 230, dx = 0, dy = 0, vx = 0, vy = 0, ox = 0, oy = 0, start = null;
+  const at = e => {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) * 360 / r.width - ox, (e.clientY - r.top) * 460 / r.height - oy];
   };
-});
-
-faceCanvas.onpointerdown = e => {
-  draggingFace = true;
-  if (faceMode === "slap") slap();
-  if (faceMode === "box") punch();
-  hitFlash = 10;
-  drawFace();
-};
-window.addEventListener("pointermove", e => {
-  if (!draggingFace || faceMode !== "pull") return;
-  const rect = faceCanvas.getBoundingClientRect();
-  const x = ((e.clientX - rect.left) / rect.width) * 360 - 180;
-  const y = ((e.clientY - rect.top) / rect.height) * 460 - 220;
-  pullOffset.x = Math.max(-45, Math.min(45, x * 0.45));
-  pullOffset.y = Math.max(-35, Math.min(35, y * 0.35));
-  drawFace();
-});
-window.addEventListener("pointerup", () => {
-  if (!draggingFace) return;
-  draggingFace = false;
-  pullOffset = { x: 0, y: 0 };
-  drawFace();
-});
-$("done").onclick = () => show("ask");
-
-/* سؤال أخير */
-$("yes").onclick = () => {
-  show("ring");
-  setTimeout(() => {
-    $("boyChar").classList.add("walk-in");
-    $("ringPrompt").textContent = "مصطفى جايلك بالخاتم..";
-  }, 250);
-  setTimeout(() => {
-    $("proposalBox").classList.add("surprised", "presenting");
-    $("choiceButtons").hidden = false;
-    $("ringPrompt").textContent = "تقبلي؟ 💍";
-  }, 1350);
-};
-
-function dodgeNo() {
-  const maxX = Math.max(40, window.innerWidth - 130);
-  const maxY = Math.max(40, window.innerHeight - 90);
-  const no = $("no");
-  no.style.position = "fixed";
-  no.style.left = (20 + Math.random() * (maxX - 20)) + "px";
-  no.style.top = (20 + Math.random() * (maxY - 20)) + "px";
-  $("dare").textContent = "مش هتعرفي تدوسي لأ 😂";
+  const point = (x, y) => {
+    const w = Math.exp(-((x - ax) ** 2 + (y - ay) ** 2) / 7000);
+    return [x + dx * w, y + dy * w];
+  };
+  function triangle(a, b, c) {
+    const [p, q, r] = [a, b, c].map(v => point(v[0], v[1]));
+    const x1 = b[0] - a[0], y1 = b[1] - a[1], x2 = c[0] - a[0], y2 = c[1] - a[1], det = x1 * y2 - x2 * y1;
+    if (!det) return;
+    const m11 = ((q[0] - p[0]) * y2 - (r[0] - p[0]) * y1) / det, m12 = ((q[1] - p[1]) * y2 - (r[1] - p[1]) * y1) / det;
+    const m21 = ((r[0] - p[0]) * x1 - (q[0] - p[0]) * x2) / det, m22 = ((r[1] - p[1]) * x1 - (q[1] - p[1]) * x2) / det;
+    const mx = (p[0] + q[0] + r[0]) / 3, my = (p[1] + q[1] + r[1]) / 3;
+    g.save();
+    g.beginPath();
+    [p, q, r].forEach(v => g.lineTo(v[0] + 1.6 * Math.sign(v[0] - mx), v[1] + 1.6 * Math.sign(v[1] - my)));
+    g.clip();
+    g.transform(m11, m12, m21, m22, p[0] - m11 * a[0] - m21 * a[1], p[1] - m12 * a[0] - m22 * a[1]);
+    g.drawImage(skin, 0, 0);
+    g.restore();
+  }
+  function draw() {
+    if ($("mole").hidden) return;
+    if (!start) { vx = (vx - dx * 0.18) * 0.86; vy = (vy - dy * 0.18) * 0.86; dx += vx; dy += vy; }
+    g.clearRect(0, 0, 360, 460);
+    g.save();
+    g.translate(ox, oy);
+    for (let y = 0; y < 460; y += 46) for (let x = 0; x < 360; x += 40) {
+      triangle([x, y], [x + 40, y], [x, y + 46]);
+      triangle([x + 40, y], [x + 40, y + 46], [x, y + 46]);
+    }
+    g.restore();
+    requestAnimationFrame(draw);
+  }
+  function mark(x, y, icon) {
+    const red = sg.createRadialGradient(x, y, 2, x, y, 34);
+    red.addColorStop(0, "rgba(220,30,30,.55)");
+    red.addColorStop(1, "rgba(220,30,30,0)");
+    sg.globalCompositeOperation = "source-atop";
+    sg.fillStyle = red;
+    sg.fillRect(x - 34, y - 34, 68, 68);
+    sg.globalCompositeOperation = "source-over";
+    const s = document.createElement("span");
+    s.textContent = icon;
+    const r = cv.getBoundingClientRect();
+    s.style.cssText = `position:fixed;pointer-events:none;font-size:4rem;z-index:9;left:${r.left + (x + ox) * r.width / 360 - 32}px;top:${r.top + (y + oy) * r.height / 460 - 40}px`;
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 250);
+  }
+  const counted = () => { if (++count >= 6) $("done").hidden = false; };
+  const TIPS = {slap: "دوسي على وشي عشان تديني قلم", box: "الحقيني.. أنا بهرب منك", pull: "امسكي أي حتة وشديها زي الصلصال"};
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+    mode = b.dataset.mode; ox = oy = 0;
+    cv.hidden = false;
+    $("tip").textContent = TIPS[mode];
+  });
+  cv.onpointerdown = e => {
+    const [x, y] = at(e);
+    ax = x; ay = y;
+    if (mode === "pull") { start = [x, y]; dx = dy = 0; cv.setPointerCapture(e.pointerId); beep(300, 0, 0.12, "sine"); return; }
+    mark(x, y, mode === "box" ? "🥊" : "👋");
+    counted();
+    if (mode === "box") {
+      punch(); vx = (180 - x) * 0.25; vy = (230 - y) * 0.25;
+      ox = Math.random() * 120 - 60; oy = Math.random() * 100 - 50;
+    } else {
+      slap(); vx = x < 180 ? 32 : -32; vy = 4;
+    }
+  };
+  cv.onpointermove = e => {
+    if (!start) return;
+    const [x, y] = at(e);
+    dx = Math.max(-110, Math.min(110, x - start[0]));
+    dy = Math.max(-110, Math.min(110, y - start[1]));
+  };
+  cv.onpointerup = cv.onpointercancel = () => {
+    if (!start) return;
+    start = null; counted(); beep(500, 0, 0.3, "sine");
+  };
+  $("done").onclick = () => show("ask");
+  draw();
 }
-$("no").onpointerenter = dodgeNo;
-$("no").onclick = dodgeNo;
 
-/* مشهد الخاتم */
-$("btnYes").onclick = () => {
-  $("proposalBox").classList.add("accepted");
-  $("acceptBanner").hidden = false;
-  $("choiceButtons").hidden = true;
-  $("ringNext").hidden = false;
-  spawnConfetti();
+let nos = 0;
+$("no").onclick = () => {
+  nos++;
+  $("dare").textContent = ["متأكدة؟ جربي تاني", "لأ برضه؟ فكري كويس", "إنتي بتستهبلي صح؟", "آخر فرصة ليكي", "مفيش لأ خلاص"][Math.min(nos - 1, 4)];
+  $("yes").style.padding = 14 + nos * 10 + "px";
+  $("no").style.transform = `translateX(${nos % 2 ? 30 : -30}%) scale(${Math.max(.4, 1 - nos * 0.12)})`;
+  if (nos >= 5) $("no").hidden = true;
+};
+$("yes").onclick = () => show("ring");
+
+function launchCelebration() {
+  const colors = ["#d6336c", "#b0165a", "#ffd166", "#ff8fab", "#ffffff"];
+  for (let i = 0; i < 45; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti";
+    piece.style.cssText = `left:${Math.random()*100}%;width:${7+Math.random()*8}px;height:${10+Math.random()*10}px;background:${colors[i % colors.length]};animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*0.4}s;`;
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 3800);
+  }
+  for (let i = 0; i < 20; i++) {
+    const heart = document.createElement("i");
+    heart.textContent = i % 2 ? "❤️" : "💖";
+    heart.style.cssText = `left:${10 + Math.random()*80}%; font-size:${16+Math.random()*20}px; animation-duration:${2.5+Math.random()*2.5}s; z-index:110; opacity:.9;`;
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5200);
+  }
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+    beep(f, idx * 0.08, 0.28, "triangle");
+  });
+}
+
+let proposalStep = 0;
+let noClickCount = 0;
+$("ringScene").onclick = () => {
+  if (proposalStep === 0) {
+    proposalStep = 1;
+    $("boyChar").classList.add("walk-in");
+    $("ringPrompt").textContent = "مصطفى بيقرب عليكي.. 👀🚶‍♂️";
+    setTimeout(() => {
+      proposalStep = 2;
+      $("proposalBox").classList.add("surprised", "presenting");
+      $("ringPrompt").textContent = "فجأة طلع الخاتم! 💍✨";
+      $("choiceButtons").hidden = false;
+    }, 1200);
+  }
 };
 $("btnNo").onclick = () => {
-  $("ringPrompt").textContent = "مفيش لأ.. جربي تاني 😉";
+  noClickCount++;
+  beep(220, 0, 0.15, "sawtooth");
+  if (noClickCount === 1) {
+    $("ringPrompt").textContent = "بتهزري صح؟ 😂 فكري تاني!";
+    $("btnNo").style.transform = "translateX(-80px) scale(0.85)";
+  } else if (noClickCount === 2) {
+    $("ringPrompt").textContent = "مفيش مفر! لازم توافقي 💍";
+    $("btnNo").style.transform = "translate(70px, -50px) scale(0.6)";
+    $("btnYes").style.padding = "24px 20px";
+    $("btnYes").style.fontSize = "1.5rem";
+  } else if (noClickCount === 3) {
+    $("ringPrompt").textContent = "الزرار هيهرب منك خالص! 😂";
+    $("btnNo").style.transform = "translate(-120px, 40px) scale(0.4)";
+    $("btnYes").style.padding = "32px 24px";
+    $("btnYes").style.fontSize = "1.8rem";
+  } else {
+    $("btnNo").hidden = true;
+    $("ringPrompt").textContent = "مبقاش فيه غير أوافق يلا! 💕";
+  }
+};
+$("btnYes").onclick = () => {
+  $("proposalBox").classList.add("accepted");
+  $("choiceButtons").hidden = true;
+  $("acceptBanner").hidden = false;
+  $("ringPrompt").textContent = "مبروك يا أحلى دكتورة في الدنيا! 💍❤️";
+  launchCelebration();
+  $("ringNext").hidden = false;
 };
 $("ringNext").onclick = () => show("mail");
 
-/* الظرف والشهادة */
-let sealBroken = false;
-$("env").onclick = () => {
-  const env = $("env");
-  if (!sealBroken) {
-    sealBroken = true;
-    env.classList.add("broken");
-    play(openSound);
-    setTimeout(() => env.classList.add("open"), 280);
-    setTimeout(() => {
+function openLetter() {
+  show("gift");
+  const chars = Array.from(MESSAGE);
+  let i = 0;
+  $("msg").textContent = "";
+  const w = setInterval(() => {
+    if (i >= chars.length) {
+      clearInterval(w);
       $("certModal").hidden = false;
-    }, 1150);
-  }
-};
+      launchCelebration();
+      return;
+    }
+    $("msg").textContent += chars[i++];
+  }, 55);
+}
 
-let holdTimer = null, stamped = false;
-const thumbBtn = $("thumbBtn");
-function startHold() {
-  if (stamped) return;
-  thumbBtn.classList.add("holding");
-  $("certStatus").textContent = "كملي دوس ثانية...";
-  holdTimer = setTimeout(() => {
-    stamped = true;
-    thumbBtn.classList.remove("holding");
-    thumbBtn.classList.add("stamped");
+let thumbTimer = null, thumbStamped = false;
+function startThumbHold() {
+  if (thumbStamped) return;
+  $("thumbBtn").classList.add("holding");
+  $("certStatus").textContent = "خليكي دايسة.. ثانية واحدة";
+  thumbTimer = setTimeout(() => {
+    thumbStamped = true;
+    $("thumbBtn").classList.remove("holding");
+    $("thumbBtn").classList.add("stamped");
     $("certCard").classList.add("stamped");
-    $("thumbLabel").textContent = "تم الاعتماد بالبصمة ✅";
-    $("certStatus").textContent = "مختومة ومعتمدة رسميًا 🦷";
+    $("thumbLabel").textContent = "تم الاعتماد 🎓";
+    $("certStatus").textContent = "تم الاعتماد من الدكتورة";
+    [660, 880, 1175].forEach((f, idx) => beep(f, idx * 0.07, 0.2, "triangle"));
   }, 1000);
 }
-function cancelHold() {
-  clearTimeout(holdTimer);
-  thumbBtn.classList.remove("holding");
-  if (!stamped) $("certStatus").textContent = "مطلوب ضغطة مطولة ثانية واحدة للاعتماد";
+function cancelThumbHold() {
+  if (thumbStamped) return;
+  clearTimeout(thumbTimer);
+  $("thumbBtn").classList.remove("holding");
+  $("certStatus").textContent = "مطلوب ضغطة مطولة ثانية واحدة للاعتماد";
 }
-thumbBtn.onpointerdown = startHold;
-thumbBtn.onpointerup = cancelHold;
-thumbBtn.onpointerleave = cancelHold;
-thumbBtn.onpointercancel = cancelHold;
+$("thumbBtn").addEventListener("pointerdown", startThumbHold);
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("thumbBtn").addEventListener(ev, cancelThumbHold));
 
-$("closeCert").onclick = () => {
-  $("certModal").hidden = true;
-  show("gift");
-  $("msg").textContent = MESSAGE;
-  play(party);
-  spawnConfetti();
-};
 $("openCert").onclick = () => { $("certModal").hidden = false; };
+$("closeCert").onclick = () => { $("certModal").hidden = true; };
+$("certModal").onclick = e => { if (e.target === $("certModal")) $("certModal").hidden = true; };
 
-/* الهدية والأماني */
-const WISHES = [
-  "باذن الله أشوفك أحلى دكتورة أسنان في الدنيا",
-  "ضحكتك دي بالدنيا كلها",
-  "سنة 2027 تكون وش الخير عليكي وعلى أحلامك",
-  "دايمًا في ضهرك ومعاكي"
-];
-$("jar").onclick = () => {
-  $("wish").textContent = WISHES[Math.floor(Math.random() * WISHES.length)];
+let sealBroken = false;
+$("env").onclick = () => {
+  if (sealBroken) return;
+  sealBroken = true;
+  $("env").disabled = true;
+  $("env").classList.add("broken");
+  [392, 523.25, 659.25].forEach((f, idx) => beep(f, idx * 0.06, 0.16, "triangle"));
+  setTimeout(() => {
+    $("env").classList.add("open");
+    play(openSound);
+    party.muted = true;
+    play(party);
+  }, 360);
+  setTimeout(() => {
+    openLetter();
+    party.currentTime = 0;
+    party.muted = false;
+  }, 2150);
 };
 
+const SKY_WORDS = [
+  {icon:"🏮", text:"دكتورة رمرومتي"},
+  {icon:"⭐", text:"برشلونة"},
+  {icon:"✨", text:"2027"},
+  {icon:"🏮", text:"سوا دايماً"},
+  {icon:"🌟", text:"أحلى ضحكة"}
+];
 let skyCount = 0;
-function launchSkyItem(clientX, clientY) {
-  const box = $("skyBox");
-  const rect = box.getBoundingClientRect();
-  const x = clientX ? clientX - rect.left : rect.width * (0.2 + Math.random() * 0.6);
-  const y = clientY ? clientY - rect.top : rect.height * 0.75;
+function spawnSkyItem(xPct, yPct) {
+  const item = SKY_WORDS[skyCount % SKY_WORDS.length];
+  skyCount++;
   const el = document.createElement("div");
   el.className = "sky-item";
-  el.style.left = x + "px";
-  el.style.top = y + "px";
-  el.innerHTML = `<span>${Math.random() > 0.45 ? "🏮" : "✨"}</span><small>أمنية ${++skyCount}</small>`;
-  box.appendChild(el);
+  el.style.left = xPct + "%";
+  el.style.top = yPct + "%";
+  el.innerHTML = `<span>${item.icon}</span><small>${item.text}</small>`;
+  $("skyBox").appendChild(el);
   $("skyHint").textContent = `دوسي في أي حتة في السما (${skyCount})`;
+  beep(620 + (skyCount % 5) * 90, 0, 0.18, "sine");
   setTimeout(() => el.remove(), 3200);
 }
-$("skyBox").onclick = e => launchSkyItem(e.clientX, e.clientY);
-
-$("send").onclick = () => {
-  const text = $("mywish").value.trim();
-  if (!text) return ($("wish").textContent = "اكتبي أمنيتك الأول 🌠");
-  const url = "https://wa.me/?text=" + encodeURIComponent("أمنيتي لـ 2027: " + text);
-  window.open(url, "_blank", "noopener");
-};
-
-function spawnConfetti() {
-  const colors = ["#ff4d8d", "#ffd166", "#004d98", "#a50044", "#fff5f8"];
-  for (let i = 0; i < 45; i++) {
-    const p = document.createElement("span");
-    p.className = "confetti";
-    p.style.left = Math.random() * 100 + "vw";
-    p.style.width = (6 + Math.random() * 8) + "px";
-    p.style.height = (10 + Math.random() * 10) + "px";
-    p.style.background = colors[i % colors.length];
-    p.style.animationDuration = (2.2 + Math.random() * 2.2) + "s";
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 4600);
+$("skyBox").addEventListener("pointerdown", e => {
+  const r = $("skyBox").getBoundingClientRect();
+  const x = Math.max(15, Math.min(85, ((e.clientX - r.left) / r.width) * 100));
+  const y = Math.max(30, Math.min(82, ((e.clientY - r.top) / r.height) * 100));
+  spawnSkyItem(x, y);
+});
+$("skyBox").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    spawnSkyItem(25 + Math.random() * 50, 45 + Math.random() * 30);
   }
-}
+});
+
+const JAR = ["نخرج سوا خروجة حلوة","أحضر يوم تخرجك وأقولك يا دكتورة 🎓","نتصور سوا صور كتير","نفضل نضحك سوا طول السنة 😂","نحقق أحلامنا سوا واحد واحد ✨"];
+let jarAt = 0;
+$("jar").onclick = () => { $("wish").textContent = JAR[jarAt++ % JAR.length]; };
+$("send").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent("أمنيتي: " + $("mywish").value); };
 </script>
 </body>
 </html>
