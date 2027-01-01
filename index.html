@@ -29,7 +29,7 @@ i{position:fixed;top:-20px;color:var(--red);opacity:.45;font-style:normal;pointe
 @media (prefers-reduced-motion:reduce){i{display:none}}
 textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--gold)}
 
-/* شريط الشخصيات في إكس أو */
+/* شريط الشخصيات في إكس أو بصوركم الحقيقية */
 .duel-bar{
   display:flex;
   align-items:center;
@@ -48,10 +48,11 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   font-weight:700;
 }
 .avatar-box img{
-  width:52px;
-  height:52px;
+  width:56px;
+  height:56px;
   border-radius:50%;
   object-fit:cover;
+  object-position:top center;
   border:2px solid var(--gold);
 }
 .xo-board{
@@ -71,8 +72,19 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   font-size:2.1rem;
   display:grid;
   place-items:center;
-  padding:0;
+  padding:4px;
+  overflow:hidden;
 }
+.xo-cell img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:top center;
+  border-radius:10px;
+  display:block;
+}
+.xo-cell.mark-x img{border:3px solid var(--gold)}
+.xo-cell.mark-o img{border:3px solid var(--red)}
 .xo-cell.win{
   background:#ffd6e4;
   box-shadow:inset 0 0 0 3px var(--red);
@@ -201,16 +213,16 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   </section>
 
   <section id="xo" hidden>
-    <h1>تحدي إكس أو ❌⭕</h1>
+    <h1>تحدي إكس أو 📸</h1>
     <div class="duel-bar">
       <div class="avatar-box">
-        <img src="mustafa-avatar.jpg" alt="مصطفى">
-        <span>إنت (❌)</span>
+        <img src="mustafa-real.jpg" alt="مصطفى">
+        <span>إنت</span>
       </div>
       <span>VS</span>
       <div class="avatar-box">
-        <span>رمرومتي (⭕)</span>
-        <img src="ramrouma-avatar.jpg" alt="رمرومتي">
+        <span>رمرومتي</span>
+        <img src="3.jpeg" alt="رمرومتي">
       </div>
     </div>
     <p id="xoStatus">دورك.. جربي تكسبيني لو تقدري 😉</p>
@@ -485,12 +497,16 @@ let open_ = [], found = 0;
   $("cards").appendChild(c);
 });
 
-// فاعلية إكس أو: رمرومتي (O) تكسب دايمًا
+// فاعلية إكس أو بصوركم الحقيقية: رمرومتي (O) تكسب دايمًا
 const WIN_LINES = [
   [0,1,2],[3,4,5],[6,7,8],
   [0,3,6],[1,4,7],[2,5,8],
   [0,4,8],[2,4,6]
 ];
+const XO_PHOTOS = {
+  X: { src: "mustafa-real.jpg", alt: "مصطفى" },
+  O: { src: "3.jpeg", alt: "رمرومتي" }
+};
 let xoBoard = Array(9).fill(""), xoLocked = false;
 
 function checkWin(mark) {
@@ -503,20 +519,26 @@ function checkWin(mark) {
 function renderXO() {
   const cells = $("xoBoard").children;
   for (let i = 0; i < 9; i++) {
-    cells[i].textContent = xoBoard[i];
-    cells[i].disabled = Boolean(xoBoard[i]) || xoLocked;
+    const val = xoBoard[i];
+    cells[i].classList.remove("mark-x", "mark-o");
+    cells[i].disabled = Boolean(val) || xoLocked;
+    if (!val) {
+      cells[i].innerHTML = "";
+    } else {
+      const p = XO_PHOTOS[val];
+      cells[i].classList.add(val === "X" ? "mark-x" : "mark-o");
+      cells[i].innerHTML = `<img src="${p.src}" alt="${p.alt}">`;
+    }
   }
 }
 
 function riggedOMove() {
-  // 1. لو في صف يكسب O فوراً العب فيه
   for (const line of WIN_LINES) {
     const marks = line.map(i => xoBoard[i]);
-    if (marks.filter(m => m === "⭕").length === 2 && marks.includes("")) {
+    if (marks.filter(m => m === "O").length === 2 && marks.includes("")) {
       return line[marks.indexOf("")];
     }
   }
-  // 2. ابدأ من الوسط أو الزوايا لضمان فوز O
   if (!xoBoard[4]) return 4;
   for (const c of [0, 2, 6, 8, 1, 3, 5, 7]) {
     if (!xoBoard[c]) return c;
@@ -537,33 +559,31 @@ function initXO() {
     btn.className = "xo-cell";
     btn.onclick = () => {
       if (xoLocked || xoBoard[i]) return;
-      xoBoard[i] = "❌";
+      xoBoard[i] = "X";
       xoLocked = true;
       renderXO();
 
-      const xLine = checkWin("❌");
-      if (xLine) {
+      if (checkWin("X")) {
         $("xoStatus").textContent = "ثواني.. رمرومتي بتقلب الطاولة 😂";
       }
 
       setTimeout(() => {
         const oIdx = riggedOMove();
-        if (oIdx !== -1) xoBoard[oIdx] = "⭕";
+        if (oIdx !== -1) xoBoard[oIdx] = "O";
         renderXO();
-        const oLine = checkWin("⭕");
+        const oLine = checkWin("O");
         if (oLine) {
           oLine.forEach(idx => board.children[idx].classList.add("win"));
-          $("xoStatus").textContent = "مبروك يا رمرومتي.. كسبتيني كالعادة 👑⭕";
+          $("xoStatus").textContent = "مبروك يا رمرومتي.. كسبتيني كالعادة 👑";
           $("xoNext").hidden = false;
           [660, 880, 1175].forEach((f, idx) => beep(f, idx * 0.1, 0.22, "triangle"));
           return;
         }
         if (xoBoard.every(Boolean)) {
-          // لو اتملى البورد، استبدل آخر خانة بـ O عشان تكسب
-          const lastX = xoBoard.lastIndexOf("❌");
-          if (lastX !== -1) xoBoard[lastX] = "⭕";
+          const lastX = xoBoard.lastIndexOf("X");
+          if (lastX !== -1) xoBoard[lastX] = "O";
           renderXO();
-          $("xoStatus").textContent = "مفيش تعادل.. رمرومتي هي اللي كسبت 👑⭕";
+          $("xoStatus").textContent = "مفيش تعادل.. رمرومتي هي اللي كسبت 👑";
           $("xoNext").hidden = false;
           return;
         }
