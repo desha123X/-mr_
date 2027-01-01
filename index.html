@@ -34,7 +34,7 @@ i{position:fixed;top:-20px;color:var(--red);opacity:.45;font-style:normal;pointe
 @media (prefers-reduced-motion:reduce){i,.confetti{display:none}}
 textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--gold)}
 
-/* شريط الشخصيات في إكس أو بصوركم الحقيقية */
+/* إكس أو بدون صور خارجية */
 .duel-bar{
   display:flex;
   align-items:center;
@@ -45,20 +45,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   border-radius:16px;
   padding:10px 14px;
   margin-bottom:12px;
-}
-.avatar-box{
-  display:flex;
-  align-items:center;
-  gap:8px;
   font-weight:700;
-}
-.avatar-box img{
-  width:56px;
-  height:56px;
-  border-radius:50%;
-  object-fit:cover;
-  object-position:top center;
-  border:2px solid var(--gold);
 }
 .xo-board{
   display:grid;
@@ -74,22 +61,12 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   margin-top:0;
   background:#ffe6ef;
   color:var(--ink);
-  font-size:2.1rem;
+  font-size:2.2rem;
   display:grid;
   place-items:center;
-  padding:4px;
-  overflow:hidden;
 }
-.xo-cell img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  object-position:top center;
-  border-radius:10px;
-  display:block;
-}
-.xo-cell.mark-x img{border:3px solid var(--gold)}
-.xo-cell.mark-o img{border:3px solid var(--red)}
+.xo-cell.mark-x{color:#004d98}
+.xo-cell.mark-o{color:#a50044}
 .xo-cell.win{
   background:#ffd6e4;
   box-shadow:inset 0 0 0 3px var(--red);
@@ -131,6 +108,10 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 #pkLeft{background:#a50044;border-color:#edbb00;color:#edbb00}
 .pk-ball{transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .pk-keeper{transition:transform .38s cubic-bezier(.22,1,.36,1)}
+.pk-shooter-leg{transform-origin:270px 195px;transition:transform .28s ease}
+.pk-shooter-leg.kick{transform:rotate(-35deg)}
+.pk-body-idle{animation:bodyBob 2.2s ease-in-out infinite}
+@keyframes bodyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
 /* مشهد المفاجأة والتقديم */
 .ring-scene{
@@ -336,17 +317,11 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   </section>
 
   <section id="xo" hidden>
-    <h1>تحدي إكس أو 📸</h1>
+    <h1>تحدي إكس أو ⚽</h1>
     <div class="duel-bar">
-      <div class="avatar-box">
-        <img src="mustafa-real.jpg" alt="مصطفى">
-        <span>إنت</span>
-      </div>
+      <span>مصطفى (X)</span>
       <span>VS</span>
-      <div class="avatar-box">
-        <span>رمرومتي</span>
-        <img src="3.jpeg" alt="رمرومتي">
-      </div>
+      <span>رمرومتي (O)</span>
     </div>
     <p id="xoStatus">دورك.. جربي تكسبيني لو تقدري 😉</p>
     <div class="xo-board" id="xoBoard"></div>
@@ -367,10 +342,13 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
         <line x1="65" y1="98" x2="295" y2="98" stroke="#fff" stroke-width="4"/>
         <path d="M100 226 L130 165 L230 165 L260 226 Z" fill="#1b4332" opacity=".45"/>
 
-        <!-- مصطفى الحارس بلبس برشلونة وجينز أسود -->
-        <g class="pk-keeper" id="pkKeeper">
+        <!-- مصطفى الحارس بلبس برشلونة وجينز أسود وعينين ومناخير -->
+        <g class="pk-keeper pk-body-idle" id="pkKeeper">
           <circle cx="180" cy="48" r="13" fill="#e2a679"/>
-          <circle cx="176" cy="47" r="2" fill="#1b1412"/><circle cx="184" cy="47" r="2" fill="#1b1412"/>
+          <path d="M167 44 Q180 30 193 44 Z" fill="#1b1412"/>
+          <circle cx="175" cy="48" r="2.2" fill="#1b1412"/><circle cx="185" cy="48" r="2.2" fill="#1b1412"/>
+          <path d="M180 48 L178 54 L182 54" fill="none" stroke="#b97850" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M175 58 Q180 61 185 58" fill="none" stroke="#241813" stroke-width="1.6"/>
           <path d="M158 63 H202 L198 102 H162 Z" fill="#004d98"/>
           <rect x="168" y="63" width="7" height="39" fill="#a50044"/><rect x="185" y="63" width="7" height="39" fill="#a50044"/>
           <rect x="164" y="102" width="13" height="22" rx="3" fill="#17171a"/>
@@ -380,13 +358,17 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
         </g>
 
         <!-- رمرومتي بتشوط بلبس برشلونة وجينز أسود -->
-        <g id="pkShooter">
-          <path d="M250 155 Q242 122 268 122 Q294 122 286 155 Z" fill="#4d2c3d"/>
+        <g class="pk-body-idle" id="pkShooter">
+          <path d="M250 155 Q242 122 268 122 Q294 122 286 155 Z" fill="#c99b42"/>
           <circle cx="268" cy="144" r="12" fill="#f7d0bf"/>
+          <circle cx="264" cy="143" r="1.9" fill="#1b1412"/><circle cx="272" cy="143" r="1.9" fill="#1b1412"/>
+          <path d="M268 143 L266 148 L270 148" fill="none" stroke="#b3626d" stroke-width="1.6" stroke-linecap="round"/>
           <path d="M248 158 H288 L284 196 H252 Z" fill="#a50044"/>
           <rect x="257" y="158" width="6" height="38" fill="#004d98"/><rect x="273" y="158" width="6" height="38" fill="#004d98"/>
           <rect x="255" y="196" width="11" height="24" rx="3" fill="#17171a"/>
-          <rect x="270" y="196" width="11" height="24" rx="3" fill="#17171a"/>
+          <g class="pk-shooter-leg" id="pkShooterLeg">
+            <rect x="270" y="196" width="11" height="24" rx="3" fill="#17171a"/>
+          </g>
         </g>
 
         <!-- الكورة -->
@@ -431,25 +413,26 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
       <div class="proposal-box" id="proposalBox">
         <div class="scene-bg"></div>
         <div class="tree-decor"></div>
-        <svg class="character girl-char" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg">
-          <path d="M125 140 Q135 150 145 190 Q150 230 142 260" fill="none" stroke="#8a532b" stroke-width="6"/>
+        <svg class="character girl-char pk-body-idle" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg">
+          <path d="M125 140 Q135 150 145 190 Q150 230 142 260" fill="none" stroke="#c99b42" stroke-width="6"/>
           <path d="M30 270 Q45 160 85 160 T140 270 Z" fill="#a50044"/>
           <path d="M60 170 L110 170 L115 270 L55 270 Z" fill="#004d98"/>
           <rect x="64" y="210" width="42" height="60" fill="#17171a"/>
           <rect x="112" y="195" width="8" height="15" rx="2" fill="#edbb00"/>
           <g class="girl-head">
-            <path d="M45 150 Q25 60 85 55 T125 150 Z" fill="#4d2c3d"/>
-            <path d="M55 130 Q50 65 85 62 T115 130 Z" fill="#613b4f"/>
+            <path d="M45 150 Q25 60 85 55 T125 150 Z" fill="#d8ab4c"/>
+            <path d="M55 130 Q50 65 85 62 T115 130 Z" fill="#e6be6a"/>
             <path d="M62 100 Q45 115 85 140 T108 100" fill="#f7d0bf"/>
-            <path d="M64 78 Q85 82 106 78 Q95 72 85 70 Z" fill="#543126"/>
+            <path d="M64 78 Q85 82 106 78 Q95 72 85 70 Z" fill="#c99b42"/>
             <rect x="58" y="44" width="24" height="14" rx="4" fill="#395368" stroke="#c7a15a" stroke-width="2.5"/>
             <rect x="88" y="44" width="24" height="14" rx="4" fill="#395368" stroke="#c7a15a" stroke-width="2.5"/>
             <line x1="82" y1="51" x2="88" y2="51" stroke="#c7a15a" stroke-width="3"/>
             <ellipse cx="73" cy="95" rx="6" ry="4" fill="#fff"/>
             <ellipse cx="97" cy="95" rx="6" ry="4" fill="#fff"/>
-            <circle cx="73" cy="95" r="3.5" fill="#5e7d78"/>
-            <circle cx="97" cy="95" r="3.5" fill="#5e7d78"/>
-            <path d="M78 112 Q85 116 92 112" fill="none" stroke="#b3626d" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="73" cy="95" r="3.5" fill="#4f7d58"/>
+            <circle cx="97" cy="95" r="3.5" fill="#4f7d58"/>
+            <path d="M85 95 L82 105 L88 105" fill="none" stroke="#c9857d" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M78 113 Q85 118 92 113" fill="none" stroke="#b3626d" stroke-width="2.5" stroke-linecap="round"/>
           </g>
           <g class="girl-arm">
             <path d="M45 165 Q15 150 42 125" fill="none" stroke="#a50044" stroke-width="14" stroke-linecap="round"/>
@@ -457,7 +440,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
           </g>
         </svg>
 
-        <svg class="character boy-char" id="boyChar" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg">
+        <svg class="character boy-char pk-body-idle" id="boyChar" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg">
           <path d="M25 270 Q45 160 85 160 T145 270 Z" fill="#004d98"/>
           <path d="M60 165 L110 165 L110 270 L60 270 Z" fill="#a50044"/>
           <rect x="55" y="212" width="60" height="58" fill="#17171a"/>
@@ -470,7 +453,8 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
           <circle cx="68" cy="90" r="5" fill="#3b2015"/>
           <circle cx="102" cy="90" r="5" fill="#3b2015"/>
           <line x1="82" y1="90" x2="88" y2="90" stroke="#c7a15a" stroke-width="2.5"/>
-          <path d="M75 120 Q85 125 95 120" fill="none" stroke="#35251e" stroke-width="2"/>
+          <path d="M85 92 L81 108 L89 108" fill="none" stroke="#b97850" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M75 121 Q85 126 95 121" fill="none" stroke="#35251e" stroke-width="2"/>
           <g class="box-hand">
             <path d="M120 165 Q145 155 162 165" fill="none" stroke="#004d98" stroke-width="15" stroke-linecap="round"/>
             <circle cx="162" cy="165" r="9" fill="#e2a679"/>
@@ -569,7 +553,7 @@ function beep(f, t, d, type) {
   g.gain.setValueAtTime(0.35, s);
   g.gain.exponentialRampToValueAtTime(0.001, s + d);
   o.connect(g);
-  o.connect(audio.destination);
+  g.connect(audio.destination);
   o.start(s);
   o.stop(s + d);
 }
@@ -694,10 +678,6 @@ const WIN_LINES = [
   [0,3,6],[1,4,7],[2,5,8],
   [0,4,8],[2,4,6]
 ];
-const XO_PHOTOS = {
-  X: { src: "mustafa-real.jpg", alt: "مصطفى" },
-  O: { src: "3.jpeg", alt: "رمرومتي" }
-};
 let xoBoard = Array(9).fill(""), xoLocked = false;
 
 function checkWin(mark) {
@@ -713,13 +693,9 @@ function renderXO() {
     const val = xoBoard[i];
     cells[i].classList.remove("mark-x", "mark-o");
     cells[i].disabled = Boolean(val) || xoLocked;
-    if (!val) {
-      cells[i].innerHTML = "";
-    } else {
-      const p = XO_PHOTOS[val];
-      cells[i].classList.add(val === "X" ? "mark-x" : "mark-o");
-      cells[i].innerHTML = `<img src="${p.src}" alt="${p.alt}">`;
-    }
+    cells[i].textContent = val;
+    if (val === "X") cells[i].classList.add("mark-x");
+    if (val === "O") cells[i].classList.add("mark-o");
   }
 }
 
@@ -787,7 +763,7 @@ function initXO() {
   }
   renderXO();
 }
-// ركلات الترجيح: 5 كور (2 صد، 2 جول، والخامسة جول حسم لرمرومتي)
+
 const PK_PLAN = ["save", "goal", "save", "goal", "goal"];
 let pkShot = 0, pkSaves = 0, pkGoals = 0, pkBusy = false;
 
@@ -820,10 +796,12 @@ function shootPK(chosenDir) {
   const dxKeeper = keeperDir === "right" ? 78 : -78;
   const dyBall = outcome === "save" ? -122 : -136;
 
+  $("pkShooterLeg")?.classList.add("kick");
   $("pkKeeper").style.transform = `translate(${dxKeeper}px,-6px)`;
   $("pkBall").style.transform = `translate(${dxBall}px,${dyBall}px) scale(.85)`;
 
   setTimeout(() => {
+    $("pkShooterLeg")?.classList.remove("kick");
     const dot = $("pkDots").children[pkShot];
     if (outcome === "save") {
       pkSaves++;
@@ -866,7 +844,8 @@ $("pkLeft").onclick = () => shootPK("left");
 $("pkNext").onclick = () => startMole();
 $("xoNext").onclick = () => { show("pk"); initPK(); };
 
-const FACE = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460"><path d="M45 460q10-75 100-95h70q90 20 100 95z" fill="#4d3a3d"/><path d="M135 355h90l-5 40q-40 30-80 0z" fill="#d49468"/><path d="M118 368q10 55 62 75 52-20 62-75l48 27-35 65h-55l-20-25-20 25h-55l-35-65z" fill="#cbc2b4"/><ellipse cx="87" cy="215" rx="17" ry="30" fill="#d8976b"/><ellipse cx="273" cy="215" rx="17" ry="30" fill="#d8976b"/><path d="M93 150q5-65 87-65t87 65q6 75-8 130-20 80-79 90-59-10-79-90-14-55-8-130z" fill="#e2a679"/><path d="M97 165q3-45 17-55 66-22 132 0 14 10 17 55l8-55q-10-60-91-60t-91 60z" fill="#1b1412"/><g fill="#1b1412"><circle cx="96" cy="120" r="20"/><circle cx="92" cy="95" r="22"/><circle cx="108" cy="72" r="24"/><circle cx="132" cy="58" r="25"/><circle cx="160" cy="50" r="26"/><circle cx="190" cy="50" r="26"/><circle cx="218" cy="57" r="26"/><circle cx="244" cy="72" r="24"/><circle cx="262" cy="95" r="22"/><circle cx="264" cy="122" r="18"/><circle cx="118" cy="92" r="24"/><circle cx="150" cy="80" r="28"/><circle cx="185" cy="80" r="30"/><circle cx="220" cy="88" r="28"/><circle cx="244" cy="108" r="18"/></g><g fill="none" stroke="#3a2c27" stroke-width="3"><path d="M93 90a7 7 0 1 1 7 7"/><path d="M115 68a7 7 0 1 1 7 7"/><path d="M141 52a7 7 0 1 1 7 7"/><path d="M171 58a7 7 0 1 1 7 7"/><path d="M199 48a7 7 0 1 1 7 7"/><path d="M225 68a7 7 0 1 1 7 7"/><path d="M247 92a7 7 0 1 1 7 7"/><path d="M133 90a7 7 0 1 1 7 7"/><path d="M163 76a7 7 0 1 1 7 7"/><path d="M193 92a7 7 0 1 1 7 7"/><path d="M221 96a7 7 0 1 1 7 7"/></g><g fill="#f7efe6" fill-opacity=".92" stroke="#c7a15a" stroke-width="4"><rect x="104" y="55" width="66" height="43" rx="18"/><rect x="190" y="55" width="66" height="43" rx="18"/><path d="M170 68q10-8 20 0" fill="none"/></g><path d="M112 185q22-17 54-6l-2 9q-27-6-52-3zM248 185q-22-17-54-6l2 9q27-6 52-3z" fill="#1b1412"/><g fill="#fbf4ee"><path d="M119 205q19-15 40 0-21 12-40 0zM201 205q21-15 40 0-19 12-40 0z"/></g><g fill="#3b2015"><circle cx="140" cy="204" r="8"/><circle cx="220" cy="204" r="8"/></g><path d="M118 203q21-17 42 0M200 203q21-17 42 0" fill="none" stroke="#2a1a13" stroke-width="4"/><path d="M172 200q-2 35-14 60 10 14 22 12 12 2 22-12-12-25-14-60" fill="none" stroke="#b97850" stroke-width="4" stroke-linecap="round"/><path d="M135 297q22-20 45-9 23-11 45 9-25-7-45 1-20-8-45-1z" fill="#241813"/><path d="M149 308q18-8 31-3 13-5 31 3-12 21-31 20-19 1-31-20z" fill="#c96f72"/><path d="M149 308q31 7 62 0" fill="none" stroke="#8f4248" stroke-width="3"/><path d="M140 340q40 24 80 0-5 30-40 31-35-1-40-31z" fill="#35251e"/></svg>`;
+const FACE = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460"><path d="M45 460q10-75 100-95h70q90 20 100 95z" fill="#004d98"/><path d="M135 355h90l-5 40q-40 30-80 0z" fill="#d49468"/><path d="M118 368q10 55 62 75 52-20 62-75l48 27-35 65h-55l-20-25-20 25h-55l-35-65z" fill="#a50044"/><ellipse cx="87" cy="215" rx="17" ry="30" fill="#d8976b"/><ellipse cx="273" cy="215" rx="17" ry="30" fill="#d8976b"/><path d="M93 150q5-65 87-65t87 65q6 75-8 130-20 80-79 90-59-10-79-90-14-55-8-130z" fill="#e2a679"/><path d="M97 165q3-45 17-55 66-22 132 0 14 10 17 55l8-55q-10-60-91-60t-91 60z" fill="#1b1412"/><g fill="#1b1412"><circle cx="96" cy="120" r="20"/><circle cx="92" cy="95" r="22"/><circle cx="108" cy="72" r="24"/><circle cx="132" cy="58" r="25"/><circle cx="160" cy="50" r="26"/><circle cx="190" cy="50" r="26"/><circle cx="218" cy="57" r="26"/><circle cx="244" cy="72" r="24"/><circle cx="262" cy="95" r="22"/><circle cx="264" cy="122" r="18"/><circle cx="118" cy="92" r="24"/><circle cx="150" cy="80" r="28"/><circle cx="185" cy="80" r="30"/><circle cx="220" cy="88" r="28"/><circle cx="244" cy="108" r="18"/></g><g fill="#fbf4ee"><path d="M119 205q19-15 40 0-21 12-40 0zM201 205q21-15 40 0-19 12-40 0z"/></g><g fill="#3b2015"><circle cx="140" cy="204" r="8"/><circle cx="220" cy="204" r="8"/></g><path d="M180 202 L173 255 L187 255" fill="none" stroke="#b97850" stroke-width="4.5" stroke-linecap="round"/><path d="M148 300q32 14 64 0" fill="none" stroke="#241813" stroke-width="4" stroke-linecap="round"/><path d="M145 335q35 28 70 0-5 32-35 33-30-1-35-33z" fill="#241813"/></svg>`;
+
 function startMole() {
   show("mole");
   const cv = $("face"), g = cv.getContext("2d");
@@ -887,6 +866,7 @@ function startMole() {
   function triangle(a, b, c) {
     const [p, q, r] = [a, b, c].map(v => point(v[0], v[1]));
     const x1 = b[0] - a[0], y1 = b[1] - a[1], x2 = c[0] - a[0], y2 = c[1] - a[1], det = x1 * y2 - x2 * y1;
+    if (!det) return;
     const m11 = ((q[0] - p[0]) * y2 - (r[0] - p[0]) * y1) / det, m12 = ((q[1] - p[1]) * y2 - (r[1] - p[1]) * y1) / det;
     const m21 = ((r[0] - p[0]) * x1 - (q[0] - p[0]) * x2) / det, m22 = ((r[1] - p[1]) * x1 - (q[1] - p[1]) * x2) / det;
     const mx = (p[0] + q[0] + r[0]) / 3, my = (p[1] + q[1] + r[1]) / 3;
