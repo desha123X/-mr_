@@ -113,6 +113,42 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 .pk-body-idle{animation:bodyBob 2.2s ease-in-out infinite}
 @keyframes bodyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
+/* لعبة اصطياد الكارت الأحمر / التسلل */
+.offside-hud{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  background:var(--paper);
+  border:2px solid var(--gold);
+  border-radius:14px;
+  padding:10px 12px;
+  font-weight:700;
+}
+.offside-arena{
+  position:relative;
+  height:270px;
+  margin-top:12px;
+  border:2px dashed var(--gold);
+  border-radius:18px;
+  background:linear-gradient(180deg,#fff5f8,#ffe6ef);
+  overflow:hidden;
+}
+.offside-token{
+  position:absolute;
+  width:56px;
+  height:56px;
+  padding:0;
+  margin:0;
+  border-radius:50%;
+  border:2px solid var(--gold);
+  background:#fff;
+  font-size:1.9rem;
+  display:grid;
+  place-items:center;
+  transform:translate(-50%,-50%);
+  box-shadow:0 6px 14px #6b103922;
+}
+
 /* مشهد المفاجأة والتقديم */
 .ring-scene{
   position:relative;
@@ -204,7 +240,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 #btnYes { background:#2b9348; border-color:#1b5e20; }
 #btnNo { background:#d6336c; border-color:var(--gold); }
 
-/* شهادة منبثقة فوق الشاشة */
+/* شهادة منبثقة فوق الشاشة وبصمة الصباع */
 .cert-modal{
   position:fixed;
   inset:0;
@@ -227,6 +263,11 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   padding:24px 20px;
   box-shadow:0 18px 42px #3d072066;
   animation:certPop .38s cubic-bezier(.22,1,.36,1);
+  transition:box-shadow .35s ease,border-color .35s ease;
+}
+.cert-card.stamped{
+  border-color:#d4a017;
+  box-shadow:0 0 0 4px #ffd16688,0 18px 42px #3d072066;
 }
 @keyframes certPop{
   from{transform:scale(.85) translateY(14px);opacity:0}
@@ -261,18 +302,38 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   line-height:1.8;
   color:var(--ink);
 }
-.cert-seal{
-  margin-top:14px;
+.thumb-btn{
+  width:auto;
+  min-width:210px;
+  margin:14px auto 4px;
+  padding:10px 18px;
+  border-radius:999px;
+  background:#fff5f8;
+  color:var(--gold);
+  border:2px solid var(--gold);
   display:inline-flex;
   align-items:center;
-  gap:6px;
-  background:#fff5f8;
-  border:2px solid var(--gold);
-  color:var(--gold);
-  font-weight:700;
+  justify-content:center;
+  gap:8px;
+  font-size:.95rem;
+  user-select:none;
+  touch-action:none;
+}
+.thumb-btn.holding{
+  transform:scale(.97);
+  background:#ffe3ed;
+}
+.thumb-btn.stamped{
+  background:#ffd166;
+  color:#4a0926;
+  border-color:#b0165a;
+}
+.cert-status{
+  min-height:1.4em;
   font-size:.92rem;
-  padding:5px 14px;
-  border-radius:999px;
+  font-weight:700;
+  color:var(--gold);
+  margin:6px 0 0;
 }
 
 /* الظرف وختم الشمع المتحرك */
@@ -457,7 +518,18 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
       <button id="pkRight" type="button">➡️ يمين</button>
       <button id="pkLeft" type="button">⬅️ شمال</button>
     </div>
-    <button id="pkNext" type="button" hidden>كسبتي الماتش! كملي 🥊</button>
+    <button id="pkNext" type="button" hidden>كسبتي الماتش! كملي للتسلل 🟨</button>
+  </section>
+
+  <section id="offside" hidden>
+    <h1>اصطياد الكارت الأحمر 🟨</h1>
+    <div class="offside-hud">
+      <span id="offTimer">الوقت: 5.0ث</span>
+      <span id="offScore">الهدف: 0 / 3</span>
+    </div>
+    <p id="offStatus">القطي 3 من 🦷 و⚽ وابعدي عن 🟨 و💔</p>
+    <div class="offside-arena" id="offArena"></div>
+    <button id="offNext" type="button" hidden>عديتي التسلل! كملي 🥊</button>
   </section>
 
   <section id="mole" hidden>
@@ -586,12 +658,16 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 </main>
 
 <div class="cert-modal" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certTitle" hidden>
-  <div class="cert-card">
+  <div class="cert-card" id="certCard">
     <div class="cert-badge">اعتماد رسمي • 2027</div>
     <div class="cert-title" id="certTitle">شهادة دكتورة أسنان المستقبل 🦷✨</div>
     <div class="cert-name">رمرومتي</div>
     <p class="cert-copy">ألف مبروك الشهادة وباذن الله أشوفها في إيدك وأنا معاكي.</p>
-    <div class="cert-seal">🎓 ختم مصطفى الأقرع</div>
+    <button class="thumb-btn" id="thumbBtn" type="button" aria-label="اضغطي مطولاً لوضع بصمة الصباع">
+      <span>☝️</span>
+      <span id="thumbLabel">دوسي ثانية ببصمتك</span>
+    </button>
+    <p class="cert-status" id="certStatus">مطلوب ضغطة مطولة ثانية واحدة للاعتماد</p>
     <button id="closeCert" type="button">كملي للجواب 💌</button>
   </div>
 </div>
@@ -658,7 +734,7 @@ function show(id) {
 
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
-  if (b && !b.closest("#balloons, .stage, #env")) beep(700, 0, 0.08, "sine");
+  if (b && !b.closest("#balloons, .stage, #env, #offArena, #thumbBtn")) beep(700, 0, 0.08, "sine");
 }, true);
 
 function move() {
@@ -922,9 +998,72 @@ function shootPK(chosenDir) {
   }, 460);
 }
 
+let offTimerId, offSpawnId, offHits = 0, offLeft = 5, offActive = false;
+function initOffside() {
+  clearInterval(offTimerId);
+  clearInterval(offSpawnId);
+  offHits = 0; offLeft = 5; offActive = true;
+  $("offNext").hidden = true;
+  $("offScore").textContent = "الهدف: 0 / 3";
+  $("offTimer").textContent = "الوقت: 5.0ث";
+  $("offStatus").textContent = "القطي 3 من 🦷 و⚽ وابعدي عن 🟨 و💔";
+  $("offArena").innerHTML = "";
+
+  const spawn = () => {
+    if (!offActive) return;
+    const pool = ["🦷", "⚽", "🦷", "⚽", "🟨", "💔"];
+    const icon = pool[Math.floor(Math.random() * pool.length)];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "offside-token";
+    btn.textContent = icon;
+    btn.style.left = (16 + Math.random() * 68) + "%";
+    btn.style.top = (18 + Math.random() * 64) + "%";
+    btn.onclick = () => {
+      if (!offActive) return;
+      btn.remove();
+      if (icon === "🦷" || icon === "⚽") {
+        offHits++;
+        $("offScore").textContent = `الهدف: ${offHits} / 3`;
+        beep(740, 0, 0.14, "triangle");
+        if (offHits >= 3) {
+          offActive = false;
+          clearInterval(offTimerId);
+          clearInterval(offSpawnId);
+          $("offStatus").textContent = "مفيش تسلل يا دكتورة! 👑";
+          $("offNext").hidden = false;
+        }
+      } else {
+        beep(220, 0, 0.18, "sawtooth");
+        $("offStatus").textContent = "كارت! 😂 جربي تاني";
+        setTimeout(initOffside, 650);
+      }
+    };
+    $("offArena").appendChild(btn);
+    setTimeout(() => btn.remove(), 1250);
+  };
+
+  spawn();
+  offSpawnId = setInterval(spawn, 560);
+  const start = Date.now();
+  offTimerId = setInterval(() => {
+    if (!offActive) return;
+    offLeft = Math.max(0, 5 - (Date.now() - start) / 1000);
+    $("offTimer").textContent = `الوقت: ${offLeft.toFixed(1)}ث`;
+    if (offLeft <= 0) {
+      offActive = false;
+      clearInterval(offTimerId);
+      clearInterval(offSpawnId);
+      $("offStatus").textContent = "الوقت خلص.. جولة تانية يلا!";
+      setTimeout(initOffside, 650);
+    }
+  }, 100);
+}
+
 $("pkRight").onclick = () => shootPK("right");
 $("pkLeft").onclick = () => shootPK("left");
-$("pkNext").onclick = () => startMole();
+$("pkNext").onclick = () => { show("offside"); initOffside(); };
+$("offNext").onclick = () => startMole();
 $("xoNext").onclick = () => { show("pk"); initPK(); };
 
 const FACE = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460"><path d="M45 460q10-75 100-95h70q90 20 100 95z" fill="#4d3a3d"/><path d="M135 355h90l-5 40q-40 30-80 0z" fill="#d49468"/><path d="M118 368q10 55 62 75 52-20 62-75l48 27-35 65h-55l-20-25-20 25h-55l-35-65z" fill="#cbc2b4"/><ellipse cx="87" cy="215" rx="17" ry="30" fill="#d8976b"/><ellipse cx="273" cy="215" rx="17" ry="30" fill="#d8976b"/><path d="M93 150q5-65 87-65t87 65q6 75-8 130-20 80-79 90-59-10-79-90-14-55-8-130z" fill="#e2a679"/><path d="M97 165q3-45 17-55 66-22 132 0 14 10 17 55l8-55q-10-60-91-60t-91 60z" fill="#1b1412"/><g fill="#1b1412"><circle cx="96" cy="120" r="20"/><circle cx="92" cy="95" r="22"/><circle cx="108" cy="72" r="24"/><circle cx="132" cy="58" r="25"/><circle cx="160" cy="50" r="26"/><circle cx="190" cy="50" r="26"/><circle cx="218" cy="57" r="26"/><circle cx="244" cy="72" r="24"/><circle cx="262" cy="95" r="22"/><circle cx="264" cy="122" r="18"/><circle cx="118" cy="92" r="24"/><circle cx="150" cy="80" r="28"/><circle cx="185" cy="80" r="30"/><circle cx="220" cy="88" r="28"/><circle cx="244" cy="108" r="18"/></g><g fill="none" stroke="#3a2c27" stroke-width="3"><path d="M93 90a7 7 0 1 1 7 7"/><path d="M115 68a7 7 0 1 1 7 7"/><path d="M141 52a7 7 0 1 1 7 7"/><path d="M171 58a7 7 0 1 1 7 7"/><path d="M199 48a7 7 0 1 1 7 7"/><path d="M225 68a7 7 0 1 1 7 7"/><path d="M247 92a7 7 0 1 1 7 7"/><path d="M133 90a7 7 0 1 1 7 7"/><path d="M163 76a7 7 0 1 1 7 7"/><path d="M193 92a7 7 0 1 1 7 7"/><path d="M221 96a7 7 0 1 1 7 7"/></g><g fill="#f7efe6" fill-opacity=".92" stroke="#c7a15a" stroke-width="4"><rect x="104" y="55" width="66" height="43" rx="18"/><rect x="190" y="55" width="66" height="43" rx="18"/><path d="M170 68q10-8 20 0" fill="none"/></g><path d="M112 185q22-17 54-6l-2 9q-27-6-52-3zM248 185q-22-17-54-6l2 9q27-6 52-3z" fill="#1b1412"/><g fill="#fbf4ee"><path d="M119 205q19-15 40 0-21 12-40 0zM201 205q21-15 40 0-19 12-40 0z"/></g><g fill="#3b2015"><circle cx="140" cy="204" r="8"/><circle cx="220" cy="204" r="8"/></g><path d="M118 203q21-17 42 0M200 203q21-17 42 0" fill="none" stroke="#2a1a13" stroke-width="4"/><path d="M172 200q-2 35-14 60 10 14 22 12 12 2 22-12-12-25-14-60" fill="none" stroke="#b97850" stroke-width="4" stroke-linecap="round"/><path d="M135 297q22-20 45-9 23-11 45 9-25-7-45 1-20-8-45-1z" fill="#241813"/><path d="M149 308q18-8 31-3 13-5 31 3-12 21-31 20-19 1-31-20z" fill="#c96f72"/><path d="M149 308q31 7 62 0" fill="none" stroke="#8f4248" stroke-width="3"/><path d="M140 340q40 24 80 0-5 30-40 31-35-1-40-31z" fill="#35251e"/></svg>`;
@@ -1115,6 +1254,31 @@ function openLetter() {
     $("msg").textContent += chars[i++];
   }, 55);
 }
+
+let thumbTimer = null, thumbStamped = false;
+function startThumbHold() {
+  if (thumbStamped) return;
+  $("thumbBtn").classList.add("holding");
+  $("certStatus").textContent = "خليكي دايسة.. ثانية واحدة";
+  thumbTimer = setTimeout(() => {
+    thumbStamped = true;
+    $("thumbBtn").classList.remove("holding");
+    $("thumbBtn").classList.add("stamped");
+    $("certCard").classList.add("stamped");
+    $("thumbLabel").textContent = "تم الاعتماد 🎓";
+    $("certStatus").textContent = "تم الاعتماد من الدكتورة";
+    [660, 880, 1175].forEach((f, idx) => beep(f, idx * 0.07, 0.2, "triangle"));
+  }, 1000);
+}
+function cancelThumbHold() {
+  if (thumbStamped) return;
+  clearTimeout(thumbTimer);
+  $("thumbBtn").classList.remove("holding");
+  $("certStatus").textContent = "مطلوب ضغطة مطولة ثانية واحدة للاعتماد";
+}
+$("thumbBtn").addEventListener("pointerdown", startThumbHold);
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("thumbBtn").addEventListener(ev, cancelThumbHold));
+
 $("openCert").onclick = () => { $("certModal").hidden = false; };
 $("closeCert").onclick = () => { $("certModal").hidden = true; };
 $("certModal").onclick = e => { if (e.target === $("certModal")) $("certModal").hidden = true; };
