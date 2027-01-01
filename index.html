@@ -275,6 +275,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   border-radius:999px;
 }
 
+/* الظرف وختم الشمع المتحرك */
 #env{position:relative;display:block;width:260px;height:170px;margin:120px auto 20px;padding:0;border:0;background:var(--red);perspective:600px;animation:none}
 #env u{position:absolute;display:block;text-decoration:none}
 .flap{left:0;top:0;width:100%;height:95px;background:var(--gold);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:.6s;z-index:3}
@@ -282,6 +283,82 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 .front{inset:0;background:var(--red);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:2}
 #env.open .flap{transform:rotateX(180deg);z-index:0}
 #env.open .paper{transform:translateY(-115px)}
+.wax-seal{
+  position:absolute;
+  left:50%;
+  top:62px;
+  transform:translate(-50%,-50%);
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#ff5c8a,#8f0d3c 72%,#5c0525);
+  border:3px solid #ffd166;
+  color:#fff5f8;
+  font-family:'Aref Ruqaa',serif;
+  font-size:1.45rem;
+  display:grid;
+  place-items:center;
+  z-index:5;
+  box-shadow:0 6px 14px #3b041966,inset 0 2px 4px #ffffff55;
+  transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .45s ease;
+}
+#env:not(.broken):hover .wax-seal{
+  transform:translate(-50%,-50%) scale(1.07) rotate(-6deg);
+}
+#env.broken .wax-seal{
+  transform:translate(-50%,-50%) scale(1.55) rotate(190deg);
+  opacity:0;
+  pointer-events:none;
+}
+
+/* سماء فوانيس ونجوم تفاعلية */
+.sky-box{
+  position:relative;
+  height:230px;
+  margin-top:16px;
+  border-radius:18px;
+  border:2px solid #ffd166;
+  background:radial-gradient(circle at 50% 20%,#3c144a,#1a0929 78%);
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:0 12px 28px #26072b44;
+}
+.sky-hint{
+  position:relative;
+  z-index:2;
+  margin:10px;
+  font-size:.95rem;
+  color:#ffeef7;
+  opacity:.92;
+  pointer-events:none;
+}
+.sky-item{
+  position:absolute;
+  transform:translate(-50%,-50%) scale(.4);
+  opacity:0;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  animation:skyRise 3.2s ease-out forwards;
+}
+.sky-item span{font-size:1.75rem;filter:drop-shadow(0 0 8px #ffd166)}
+.sky-item small{
+  background:#fff5f8ee;
+  color:var(--gold);
+  font-weight:700;
+  font-size:.76rem;
+  padding:2px 8px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+@keyframes skyRise{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+  82%{opacity:1;transform:translate(-50%,-95%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-135%) scale(.92)}
+}
 </style>
 </head>
 <body>
@@ -342,7 +419,6 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
         <line x1="65" y1="98" x2="295" y2="98" stroke="#fff" stroke-width="4"/>
         <path d="M100 226 L130 165 L230 165 L260 226 Z" fill="#1b4332" opacity=".45"/>
 
-        <!-- مصطفى الحارس بلبس برشلونة وجينز أسود وعينين ومناخير -->
         <g class="pk-keeper pk-body-idle" id="pkKeeper">
           <circle cx="180" cy="48" r="13" fill="#e2a679"/>
           <path d="M167 44 Q180 30 193 44 Z" fill="#1b1412"/>
@@ -357,7 +433,6 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
           <rect x="200" y="68" width="12" height="14" rx="5" fill="#edbb00"/>
         </g>
 
-        <!-- رمرومتي بتشوط بلبس برشلونة وجينز أسود -->
         <g class="pk-body-idle" id="pkShooter">
           <path d="M250 155 Q242 122 268 122 Q294 122 286 155 Z" fill="#c99b42"/>
           <circle cx="268" cy="144" r="12" fill="#f7d0bf"/>
@@ -371,7 +446,6 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
           </g>
         </g>
 
-        <!-- الكورة -->
         <g class="pk-ball" id="pkBall">
           <circle cx="180" cy="196" r="12" fill="#fff" stroke="#1b1412" stroke-width="2.5"/>
           <polygon points="180,188 186,193 183,201 177,201 174,193" fill="#1b1412"/>
@@ -485,8 +559,13 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 
   <section id="mail" hidden>
     <h1>كنت عارف إنك بتحبيني</h1>
-    <p>في جواب عشانك افتحيه</p>
-    <button id="env" type="button" aria-label="افتحي الجواب"><u class="paper">💌</u><u class="front"></u><u class="flap"></u></button>
+    <p>دوسي على ختم الشمع عشان تكسرينه وتفتحي الجواب</p>
+    <button id="env" type="button" aria-label="اكسر الختم وافتح الجواب">
+      <u class="paper">💌</u>
+      <u class="front"></u>
+      <u class="flap"></u>
+      <span class="wax-seal" aria-hidden="true">م</span>
+    </button>
   </section>
 
   <section id="gift" hidden>
@@ -496,6 +575,10 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
     <div role="img" aria-label="رسمة راجل أقرع" style="font-size:5rem;margin-top:12px">👨‍🦲</div>
     <button id="jar" type="button">🗑️ اسحبي أمنية من البرطمان</button>
     <p id="wish" role="status"></p>
+    <h1>سماء أمانينا 🏮✨</h1>
+    <div class="sky-box" id="skyBox" role="button" tabindex="0" aria-label="اضغطي لإطلاق نجمة أو فانوس">
+      <div class="sky-hint" id="skyHint">دوسي في أي حتة في السما (0)</div>
+    </div>
     <h1>اتمني أمنية 🌠</h1>
     <textarea id="mywish" rows="3" placeholder="اكتبي أمنيتك هنا"></textarea>
     <button id="send" type="button">ابعتي أمنيتك لمصطفى 💌</button>
@@ -1036,18 +1119,59 @@ $("openCert").onclick = () => { $("certModal").hidden = false; };
 $("closeCert").onclick = () => { $("certModal").hidden = true; };
 $("certModal").onclick = e => { if (e.target === $("certModal")) $("certModal").hidden = true; };
 
+let sealBroken = false;
 $("env").onclick = () => {
+  if (sealBroken) return;
+  sealBroken = true;
   $("env").disabled = true;
-  $("env").classList.add("open");
-  play(openSound);
-  party.muted = true;
-  play(party);
+  $("env").classList.add("broken");
+  [392, 523.25, 659.25].forEach((f, idx) => beep(f, idx * 0.06, 0.16, "triangle"));
+  setTimeout(() => {
+    $("env").classList.add("open");
+    play(openSound);
+    party.muted = true;
+    play(party);
+  }, 360);
   setTimeout(() => {
     openLetter();
     party.currentTime = 0;
     party.muted = false;
-  }, 1900);
+  }, 2150);
 };
+
+const SKY_WORDS = [
+  {icon:"🏮", text:"دكتورة رمرومتي"},
+  {icon:"⭐", text:"برشلونة"},
+  {icon:"✨", text:"2027"},
+  {icon:"🏮", text:"سوا دايماً"},
+  {icon:"🌟", text:"أحلى ضحكة"}
+];
+let skyCount = 0;
+function spawnSkyItem(xPct, yPct) {
+  const item = SKY_WORDS[skyCount % SKY_WORDS.length];
+  skyCount++;
+  const el = document.createElement("div");
+  el.className = "sky-item";
+  el.style.left = xPct + "%";
+  el.style.top = yPct + "%";
+  el.innerHTML = `<span>${item.icon}</span><small>${item.text}</small>`;
+  $("skyBox").appendChild(el);
+  $("skyHint").textContent = `دوسي في أي حتة في السما (${skyCount})`;
+  beep(620 + (skyCount % 5) * 90, 0, 0.18, "sine");
+  setTimeout(() => el.remove(), 3200);
+}
+$("skyBox").addEventListener("pointerdown", e => {
+  const r = $("skyBox").getBoundingClientRect();
+  const x = Math.max(15, Math.min(85, ((e.clientX - r.left) / r.width) * 100));
+  const y = Math.max(30, Math.min(82, ((e.clientY - r.top) / r.height) * 100));
+  spawnSkyItem(x, y);
+});
+$("skyBox").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    spawnSkyItem(25 + Math.random() * 50, 45 + Math.random() * 30);
+  }
+});
 
 const JAR = ["نخرج سوا خروجة حلوة","أحضر يوم تخرجك وأقولك يا دكتورة 🎓","نتصور سوا صور كتير","نفضل نضحك سوا طول السنة 😂","نحقق أحلامنا سوا واحد واحد ✨"];
 let jarAt = 0;
