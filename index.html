@@ -9,7 +9,9 @@
 :root{color-scheme:light;--bg:#ffc9dc;--paper:#fff5f8;--ink:#6b1039;--red:#d6336c;--gold:#b0165a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:inherit}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;text-align:center}
+body{background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;text-align:center;transition:background .45s ease}
+body.theme-pk{background:linear-gradient(180deg,#d8e4f5,#ffc9dc)}
+body.theme-sky{background:linear-gradient(180deg,#4c295c,#ffc9dc)}
 main{min-height:100%;display:grid;place-items:center;padding:24px}
 section{width:min(100%,420px);position:relative;z-index:1}
 [hidden]{display:none}
@@ -18,7 +20,7 @@ input,button{font:inherit;font-size:1.1rem;width:100%;padding:14px;border-radius
 input{background:var(--paper);color:var(--ink);text-align:center}
 button{background:var(--red);color:var(--paper);font-weight:700;cursor:pointer}
 #err{min-height:1.5em;color:var(--gold)}
-article{background:var(--paper);color:var(--ink);border-radius:6px;padding:28px 22px;border-top:10px solid var(--red);line-height:1.9;font-size:1.15rem;white-space:pre-line;margin-top:16px}
+article{background:var(--paper);color:var(--ink);border-radius:6px;padding:24px 20px;border-top:10px solid var(--red);line-height:1.9;font-size:1.12rem;white-space:pre-line;margin-top:16px;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 i{position:fixed;top:-20px;color:var(--red);opacity:.45;font-style:normal;pointer-events:none;animation:fall linear infinite}
 .confetti{position:fixed;top:-24px;pointer-events:none;z-index:120;border-radius:3px;animation:confettiFall linear forwards}
 @keyframes confettiFall{
@@ -33,6 +35,29 @@ i{position:fixed;top:-20px;color:var(--red);opacity:.45;font-style:normal;pointe
 @keyframes fall{to{transform:translateY(110vh)}}
 @media (prefers-reduced-motion:reduce){i,.confetti{display:none}}
 textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--gold)}
+
+/* شريط التقدم */
+.step-bar{
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  margin-bottom:14px;
+}
+.step-dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#fff5f888;
+  border:1.5px solid var(--gold);
+  transition:transform .25s ease,background .25s ease;
+}
+.step-dot.active{
+  background:var(--red);
+  transform:scale(1.25);
+}
+.step-dot.done{
+  background:var(--gold);
+}
 
 /* إكس أو بدون صور خارجية */
 .duel-bar{
@@ -96,14 +121,15 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 .pk-pitch{
   position:relative;
   background:linear-gradient(180deg,#2d6a4f 0%,#1b4332 62%,#2b9348 100%);
-  border:3px solid var(--gold);
+  border:3px solid #004d98;
+  outline:3px solid #a50044;
   border-radius:18px;
   overflow:hidden;
   padding:10px 8px 6px;
-  box-shadow:0 10px 24px #6b103922;
+  box-shadow:0 10px 24px #004d9833;
 }
 .pk-controls{display:flex;gap:10px;margin-top:10px}
-.pk-controls button{margin-top:0;flex:1}
+.pk-controls button{margin-top:0;flex:1;min-height:56px;font-size:1.18rem}
 #pkRight{background:#004d98;border-color:#edbb00;color:#edbb00}
 #pkLeft{background:#a50044;border-color:#edbb00;color:#edbb00}
 .pk-ball{transition:transform .45s cubic-bezier(.22,1,.36,1)}
@@ -304,9 +330,10 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 }
 .thumb-btn{
   width:auto;
-  min-width:210px;
+  min-width:236px;
+  min-height:54px;
   margin:14px auto 4px;
-  padding:10px 18px;
+  padding:12px 20px;
   border-radius:999px;
   background:#fff5f8;
   color:var(--gold);
@@ -315,7 +342,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   align-items:center;
   justify-content:center;
   gap:8px;
-  font-size:.95rem;
+  font-size:1rem;
   user-select:none;
   touch-action:none;
 }
@@ -425,6 +452,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
 <body>
 <main>
   <section id="gate">
+    <div class="step-bar" id="stepBar" aria-hidden="true"></div>
     <h1>هدية لرمرومتي 🎁</h1>
     <p>في مفاجأة مستنياكي</p>
     <p>اكتبي كلمة السر عشان تفتحي</p>
@@ -695,6 +723,27 @@ const MESSAGE = `كل سنة وانتي طيبة يا رمرومتي
 const $ = id => document.getElementById(id);
 const norm = s => s.trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 
+const STEPS = ["gate","game","pop","match","xo","pk","offside","mole","ask","ring","mail","gift"];
+const stepBar = $("stepBar");
+STEPS.forEach(() => {
+  const d = document.createElement("span");
+  d.className = "step-dot";
+  stepBar.appendChild(d);
+});
+function syncSteps(id) {
+  const idx = STEPS.indexOf(id);
+  const main = document.querySelector("main");
+  const sec = $(id);
+  if (sec && stepBar.parentElement !== sec) sec.prepend(stepBar);
+  [...stepBar.children].forEach((d, i) => {
+    d.classList.toggle("done", i < idx);
+    d.classList.toggle("active", i === idx);
+  });
+  document.body.classList.toggle("theme-pk", id === "pk");
+  document.body.classList.toggle("theme-sky", id === "gift");
+  main.dataset.activeStep = id;
+}
+
 const popSound = new Audio("pop.mp3");
 const openSound = new Audio("open.mp3");
 const party = new Audio("newyear.mp3");
@@ -729,8 +778,10 @@ function slap() { thud(1500, 0.12, "highpass"); thud(2500, 0.05, "bandpass"); }
 
 function show(id) {
   document.querySelectorAll("section").forEach(x => x.hidden = x.id !== id);
+  syncSteps(id);
   [523, 784, 1047].forEach((f, i) => beep(f, i * 0.09, 0.18, "triangle"));
 }
+syncSteps("gate");
 
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
