@@ -24,10 +24,59 @@ i{position:fixed;top:-20px;color:var(--red);opacity:.45;font-style:normal;pointe
 .stage button{position:absolute;width:64px;height:64px;padding:0;margin:0;border:0;background:none;font-size:2.6rem}
 #no{position:relative;background:var(--paper);color:var(--ink);transition:all .2s ease}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.grid button{font-size:2.2rem;background:var(--paper);min-height:84px}
+.grid button{font-size:2.2rem;background:var(--paper);min-height:84px;color:var(--ink)}
 @keyframes fall{to{transform:translateY(110vh)}}
 @media (prefers-reduced-motion:reduce){i{display:none}}
 textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--gold)}
+
+/* شريط الشخصيات في إكس أو */
+.duel-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:var(--paper);
+  border:2px solid var(--gold);
+  border-radius:16px;
+  padding:10px 14px;
+  margin-bottom:12px;
+}
+.avatar-box{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:700;
+}
+.avatar-box img{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  object-fit:cover;
+  border:2px solid var(--gold);
+}
+.xo-board{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  background:var(--paper);
+  border:2px solid var(--gold);
+  border-radius:18px;
+  padding:14px;
+}
+.xo-cell{
+  aspect-ratio:1/1;
+  margin-top:0;
+  background:#ffe6ef;
+  color:var(--ink);
+  font-size:2.1rem;
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+.xo-cell.win{
+  background:#ffd6e4;
+  box-shadow:inset 0 0 0 3px var(--red);
+}
 
 /* مشهد المفاجأة والتقديم */
 .ring-scene{
@@ -62,8 +111,6 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   height:120px;
   background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120"><path d="M0 120 V80 Q50 60 100 80 T200 70 T300 90 T400 75 V120 Z" fill="%23ffd6e4"/><circle cx="40" cy="50" r="35" fill="%23f7c2d3" opacity="0.6"/><circle cx="360" cy="45" r="30" fill="%23f7c2d3" opacity="0.6"/></svg>') bottom no-repeat;
 }
-
-/* الشخصيات كـ SVG متكامل متحرك */
 .character {
   position:absolute;
   bottom:10px;
@@ -71,42 +118,15 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   height:270px;
   transition:all 1s cubic-bezier(.25, 1, .5, 1);
 }
-.girl-char {
-  right:20px;
-  z-index:2;
-}
-.boy-char {
-  left:-190px; /* يبدأ خارج الشاشة */
-  z-index:3;
-}
-.boy-char.walk-in {
-  left:35px;
-}
-
-/* حركة المفاجأة */
-.girl-head {
-  transform-origin:center bottom;
-  transition:transform 0.5s ease;
-}
-.proposal-box.surprised .girl-head {
-  transform:rotate(-6deg) scale(1.05);
-}
-.girl-arm {
-  transform-origin:50px 170px;
-  transition:transform 0.6s cubic-bezier(.175, .885, .32, 1.275);
-}
-.proposal-box.surprised .girl-arm {
-  transform:rotate(-45deg) translateY(-15px);
-}
-
-.box-hand {
-  transform-origin:120px 180px;
-  transition:transform 0.6s ease;
-}
-.proposal-box.presenting .box-hand {
-  transform:translateX(15px) rotate(-10deg);
-}
-
+.girl-char { right:20px; z-index:2; }
+.boy-char { left:-190px; z-index:3; }
+.boy-char.walk-in { left:35px; }
+.girl-head { transform-origin:center bottom; transition:transform 0.5s ease; }
+.proposal-box.surprised .girl-head { transform:rotate(-6deg) scale(1.05); }
+.girl-arm { transform-origin:50px 170px; transition:transform 0.6s cubic-bezier(.175, .885, .32, 1.275); }
+.proposal-box.surprised .girl-arm { transform:rotate(-45deg) translateY(-15px); }
+.box-hand { transform-origin:120px 180px; transition:transform 0.6s ease; }
+.proposal-box.presenting .box-hand { transform:translateX(15px) rotate(-10deg); }
 .sparkle-ring {
   position:absolute;
   left:185px;
@@ -126,7 +146,6 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   0%,100%{transform:translateY(0) scale(1)}
   50%{transform:translateY(-8px) scale(1.15)}
 }
-
 .hearts-burst {
   position:absolute;
   inset:0;
@@ -134,27 +153,11 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
   opacity:0;
   transition:opacity 0.6s ease;
 }
-.proposal-box.accepted .hearts-burst {
-  opacity:1;
-}
-
-.choice-buttons {
-  display:flex;
-  gap:12px;
-  margin-top:14px;
-}
-.choice-buttons button {
-  margin-top:0;
-  flex:1;
-}
-#btnYes {
-  background:#2b9348;
-  border-color:#1b5e20;
-}
-#btnNo {
-  background:#d6336c;
-  border-color:var(--gold);
-}
+.proposal-box.accepted .hearts-burst { opacity:1; }
+.choice-buttons { display:flex; gap:12px; margin-top:14px; }
+.choice-buttons button { margin-top:0; flex:1; }
+#btnYes { background:#2b9348; border-color:#1b5e20; }
+#btnNo { background:#d6336c; border-color:var(--gold); }
 
 #env{position:relative;display:block;width:260px;height:170px;margin:120px auto 20px;padding:0;border:0;background:var(--red);perspective:600px;animation:none}
 #env u{position:absolute;display:block;text-decoration:none}
@@ -197,13 +200,31 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
     <div class="grid" id="cards"></div>
   </section>
 
+  <section id="xo" hidden>
+    <h1>تحدي إكس أو ❌⭕</h1>
+    <div class="duel-bar">
+      <div class="avatar-box">
+        <img src="mustafa-avatar.jpg" alt="مصطفى">
+        <span>إنت (❌)</span>
+      </div>
+      <span>VS</span>
+      <div class="avatar-box">
+        <span>رمرومتي (⭕)</span>
+        <img src="ramrouma-avatar.jpg" alt="رمرومتي">
+      </div>
+    </div>
+    <p id="xoStatus">دورك.. جربي تكسبيني لو تقدري 😉</p>
+    <div class="xo-board" id="xoBoard"></div>
+    <button id="xoNext" type="button" hidden>كسبتيني! كملي للمفاجأة 💍</button>
+  </section>
+
   <section id="mole" hidden>
     <h1>اهو يا ستي العبي في وشي براحتك</h1>
     <p id="tip">تحبي تعملي إيه الأول؟</p>
     <div class="grid">
-      <button type="button" data-mode="slap" style="color:var(--ink)">👋<br><small>قلم</small></button>
-      <button type="button" data-mode="box" style="color:var(--ink)">🥊<br><small>بوكس</small></button>
-      <button type="button" data-mode="pull" style="color:var(--ink)">🤏<br><small>شد</small></button>
+      <button type="button" data-mode="slap">👋<br><small>قلم</small></button>
+      <button type="button" data-mode="box">🥊<br><small>بوكس</small></button>
+      <button type="button" data-mode="pull">🤏<br><small>شد</small></button>
     </div>
     <canvas id="face" width="360" height="460" aria-label="وش مصطفى كرتون" style="width:100%;touch-action:none;user-select:none" hidden></canvas>
     <button id="done" type="button" hidden>خلصت لعب</button>
@@ -224,69 +245,53 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px soli
       <div class="proposal-box" id="proposalBox">
         <div class="scene-bg"></div>
         <div class="tree-decor"></div>
-        
-        <!-- شخصية رمرومتي (مبنية بدقة على صورتها c548f1-3-ready_to_use.jpg) -->
         <svg class="character girl-char" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg">
-          <!-- حقيبة كتف بني -->
           <path d="M125 140 Q135 150 145 190 Q150 230 142 260" fill="none" stroke="#8a532b" stroke-width="6"/>
-          <!-- الجسم وجاكيت جينز أزرق -->
           <path d="M30 270 Q45 160 85 160 T140 270 Z" fill="#395e80"/>
           <path d="M60 170 L110 170 L115 270 L55 270 Z" fill="#1c1819"/>
-          <!-- الياقة والزرار الأحمر المميز -->
           <rect x="112" y="195" width="8" height="15" rx="2" fill="#d6336c"/>
-          <!-- الرأس والحجاب البنفسجي والنظارات الذهبية فوق الرأس -->
           <g class="girl-head">
-            <path d="M45 150 Q25 60 85 55 T125 150 Z" fill="#4d2c3d"/> <!-- حجاب بنفسجي داكن -->
+            <path d="M45 150 Q25 60 85 55 T125 150 Z" fill="#4d2c3d"/>
             <path d="M55 130 Q50 65 85 62 T115 130 Z" fill="#613b4f"/>
-            <path d="M62 100 Q45 115 85 140 T108 100" fill="#f7d0bf"/> <!-- الوجه -->
-            <!-- غرة شعر بني -->
+            <path d="M62 100 Q45 115 85 140 T108 100" fill="#f7d0bf"/>
             <path d="M64 78 Q85 82 106 78 Q95 72 85 70 Z" fill="#543126"/>
-            <!-- نظارات ذهبية فوق الحجاب -->
             <rect x="58" y="44" width="24" height="14" rx="4" fill="#395368" stroke="#c7a15a" stroke-width="2.5"/>
             <rect x="88" y="44" width="24" height="14" rx="4" fill="#395368" stroke="#c7a15a" stroke-width="2.5"/>
             <line x1="82" y1="51" x2="88" y2="51" stroke="#c7a15a" stroke-width="3"/>
-            <!-- العيون الرمادية/الخضراء والملامح -->
             <ellipse cx="73" cy="95" rx="6" ry="4" fill="#fff"/>
             <ellipse cx="97" cy="95" rx="6" ry="4" fill="#fff"/>
             <circle cx="73" cy="95" r="3.5" fill="#5e7d78"/>
             <circle cx="97" cy="95" r="3.5" fill="#5e7d78"/>
             <path d="M78 112 Q85 116 92 112" fill="none" stroke="#b3626d" stroke-width="2.5" stroke-linecap="round"/>
           </g>
-          <!-- اليد والذراع -->
           <g class="girl-arm">
             <path d="M45 165 Q15 150 42 125" fill="none" stroke="#395e80" stroke-width="14" stroke-linecap="round"/>
             <circle cx="42" cy="125" r="10" fill="#f7d0bf"/>
           </g>
         </svg>
 
-        <!-- شخصية مصطفى (قادم من اليسار) -->
         <svg class="character boy-char" id="boyChar" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg">
-          <path d="M25 270 Q45 160 85 160 T145 270 Z" fill="#4d3a3d"/> <!-- جاكيت داكن -->
+          <path d="M25 270 Q45 160 85 160 T145 270 Z" fill="#4d3a3d"/>
           <path d="M60 165 L110 165 L110 270 L60 270 Z" fill="#cbc2b4"/>
-          <!-- الرأس والنظارة الذهبية -->
           <ellipse cx="50" cy="115" rx="12" ry="18" fill="#d8976b"/>
           <ellipse cx="120" cy="115" rx="12" ry="18" fill="#d8976b"/>
-          <path d="M52 82 Q35 45 85 45 T118 82 Z" fill="#1b1412"/> <!-- شعر -->
-          <path d="M50 92 Q45 45 85 45 T120 92 Q125 140 85 150 Q45 140 50 92 Z" fill="#e2a679"/> <!-- وجه -->
-          <!-- النظارات الذهبية المستديرة -->
-          <circle cx="68" cy="90" r="14" fill="#5b432c" fill-opacity="0.8" stroke="#c7a15a" stroke-width="2.5"/>
-          <circle cx="102" cy="90" r="14" fill="#5b432c" fill-opacity="0.8" stroke="#c7a15a" stroke-width="2.5"/>
+          <path d="M52 82 Q35 45 85 45 T118 82 Z" fill="#1b1412"/>
+          <path d="M50 92 Q45 45 85 45 T120 92 Q125 140 85 150 Q45 140 50 92 Z" fill="#e2a679"/>
+          <circle cx="68" cy="90" r="14" fill="#f7efe6" stroke="#c7a15a" stroke-width="2.5"/>
+          <circle cx="102" cy="90" r="14" fill="#f7efe6" stroke="#c7a15a" stroke-width="2.5"/>
+          <circle cx="68" cy="90" r="5" fill="#3b2015"/>
+          <circle cx="102" cy="90" r="5" fill="#3b2015"/>
           <line x1="82" y1="90" x2="88" y2="90" stroke="#c7a15a" stroke-width="2.5"/>
           <path d="M75 120 Q85 125 95 120" fill="none" stroke="#35251e" stroke-width="2"/>
-          <!-- اليد ممسكة بعلبة الخاتم -->
           <g class="box-hand">
             <path d="M120 165 Q145 155 162 165" fill="none" stroke="#4d3a3d" stroke-width="15" stroke-linecap="round"/>
             <circle cx="162" cy="165" r="9" fill="#e2a679"/>
-            <!-- علبة الخاتم -->
             <path d="M156 150 H174 V168 H156 Z" fill="#a80f1c"/>
             <path d="M154 144 H176 V152 H154 Z" fill="#d6336c"/>
           </g>
         </svg>
 
-        <!-- الدبلة المضيئة -->
         <div class="sparkle-ring" id="ringSparkle">💍✨</div>
-
-        <!-- قلوب متطايرة عند القبول -->
         <div class="hearts-burst" id="heartsBurst">
           <span style="position:absolute;left:40px;top:60px;font-size:1.8rem">💖</span>
           <span style="position:absolute;left:180px;top:30px;font-size:2.2rem">💕</span>
@@ -336,8 +341,6 @@ const MESSAGE = `كل سنة وانتي طيبة يا رمرومتي
 وإحنا لسه مع بعض
 
 ممكن الكلام يكون دا ف فتره قريبه بس دا ال انا حاسو
-
-حاولت اعمل اي حاجه اتعلمتها  اشكلنا مش مظبوطه بس انا بعدين هعمل مشهد بيني وبينك ونعمل فلم بالشخصيات 
 
 عزيزك
 مصطفى الأقرع`;
@@ -474,7 +477,7 @@ let open_ = [], found = 0;
     if (open_.length < 2) return;
     if (open_[0].dataset.face === open_[1].dataset.face) {
       open_ = [];
-      if (++found === 3) setTimeout(startMole, 700);
+      if (++found === 3) setTimeout(() => { show("xo"); initXO(); }, 700);
     } else {
       setTimeout(() => { open_.forEach(x => x.textContent = "❔"); open_ = []; }, 800);
     }
@@ -482,7 +485,100 @@ let open_ = [], found = 0;
   $("cards").appendChild(c);
 });
 
-const FACE = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460"><path d="M45 460q10-75 100-95h70q90 20 100 95z" fill="#4d3a3d"/><path d="M135 355h90l-5 40q-40 30-80 0z" fill="#d49468"/><path d="M118 368q10 55 62 75 52-20 62-75l48 27-35 65h-55l-20-25-20 25h-55l-35-65z" fill="#cbc2b4"/><ellipse cx="87" cy="215" rx="17" ry="30" fill="#d8976b"/><ellipse cx="273" cy="215" rx="17" ry="30" fill="#d8976b"/><path d="M93 150q5-65 87-65t87 65q6 75-8 130-20 80-79 90-59-10-79-90-14-55-8-130z" fill="#e2a679"/><path d="M97 165q3-45 17-55 66-22 132 0 14 10 17 55l8-55q-10-60-91-60t-91 60z" fill="#1b1412"/><g fill="#1b1412"><circle cx="96" cy="120" r="20"/><circle cx="92" cy="95" r="22"/><circle cx="108" cy="72" r="24"/><circle cx="132" cy="58" r="25"/><circle cx="160" cy="50" r="26"/><circle cx="190" cy="50" r="26"/><circle cx="218" cy="57" r="26"/><circle cx="244" cy="72" r="24"/><circle cx="262" cy="95" r="22"/><circle cx="264" cy="122" r="18"/><circle cx="118" cy="92" r="24"/><circle cx="150" cy="80" r="28"/><circle cx="185" cy="80" r="30"/><circle cx="220" cy="88" r="28"/><circle cx="244" cy="108" r="18"/></g><g fill="none" stroke="#3a2c27" stroke-width="3"><path d="M93 90a7 7 0 1 1 7 7"/><path d="M115 68a7 7 0 1 1 7 7"/><path d="M141 52a7 7 0 1 1 7 7"/><path d="M171 58a7 7 0 1 1 7 7"/><path d="M199 48a7 7 0 1 1 7 7"/><path d="M225 68a7 7 0 1 1 7 7"/><path d="M247 92a7 7 0 1 1 7 7"/><path d="M133 90a7 7 0 1 1 7 7"/><path d="M163 76a7 7 0 1 1 7 7"/><path d="M193 92a7 7 0 1 1 7 7"/><path d="M221 96a7 7 0 1 1 7 7"/></g><g fill="#5b432c" fill-opacity=".85" stroke="#c7a15a" stroke-width="4"><rect x="104" y="55" width="66" height="43" rx="18"/><rect x="190" y="55" width="66" height="43" rx="18"/><path d="M170 68q10-8 20 0" fill="none"/></g><path d="M112 185q22-17 54-6l-2 9q-27-6-52-3zM248 185q-22-17-54-6l2 9q27-6 52-3z" fill="#1b1412"/><g fill="#fbf4ee"><path d="M119 205q19-15 40 0-21 12-40 0zM201 205q21-15 40 0-19 12-40 0z"/></g><g fill="#3b2015"><circle cx="140" cy="204" r="8"/><circle cx="220" cy="204" r="8"/></g><path d="M118 203q21-17 42 0M200 203q21-17 42 0" fill="none" stroke="#2a1a13" stroke-width="4"/><path d="M172 200q-2 35-14 60 10 14 22 12 12 2 22-12-12-25-14-60" fill="none" stroke="#b97850" stroke-width="4" stroke-linecap="round"/><path d="M135 297q22-20 45-9 23-11 45 9-25-7-45 1-20-8-45-1z" fill="#241813"/><path d="M149 308q18-8 31-3 13-5 31 3-12 21-31 20-19 1-31-20z" fill="#c96f72"/><path d="M149 308q31 7 62 0" fill="none" stroke="#8f4248" stroke-width="3"/><path d="M140 340q40 24 80 0-5 30-40 31-35-1-40-31z" fill="#35251e"/></svg>`;
+// فاعلية إكس أو: رمرومتي (O) تكسب دايمًا
+const WIN_LINES = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+let xoBoard = Array(9).fill(""), xoLocked = false;
+
+function checkWin(mark) {
+  for (const line of WIN_LINES) {
+    if (line.every(i => xoBoard[i] === mark)) return line;
+  }
+  return null;
+}
+
+function renderXO() {
+  const cells = $("xoBoard").children;
+  for (let i = 0; i < 9; i++) {
+    cells[i].textContent = xoBoard[i];
+    cells[i].disabled = Boolean(xoBoard[i]) || xoLocked;
+  }
+}
+
+function riggedOMove() {
+  // 1. لو في صف يكسب O فوراً العب فيه
+  for (const line of WIN_LINES) {
+    const marks = line.map(i => xoBoard[i]);
+    if (marks.filter(m => m === "⭕").length === 2 && marks.includes("")) {
+      return line[marks.indexOf("")];
+    }
+  }
+  // 2. ابدأ من الوسط أو الزوايا لضمان فوز O
+  if (!xoBoard[4]) return 4;
+  for (const c of [0, 2, 6, 8, 1, 3, 5, 7]) {
+    if (!xoBoard[c]) return c;
+  }
+  return -1;
+}
+
+function initXO() {
+  xoBoard = Array(9).fill("");
+  xoLocked = false;
+  $("xoNext").hidden = true;
+  $("xoStatus").textContent = "دورك.. جربي تكسبيني لو تقدري 😉";
+  const board = $("xoBoard");
+  board.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "xo-cell";
+    btn.onclick = () => {
+      if (xoLocked || xoBoard[i]) return;
+      xoBoard[i] = "❌";
+      xoLocked = true;
+      renderXO();
+
+      const xLine = checkWin("❌");
+      if (xLine) {
+        $("xoStatus").textContent = "ثواني.. رمرومتي بتقلب الطاولة 😂";
+      }
+
+      setTimeout(() => {
+        const oIdx = riggedOMove();
+        if (oIdx !== -1) xoBoard[oIdx] = "⭕";
+        renderXO();
+        const oLine = checkWin("⭕");
+        if (oLine) {
+          oLine.forEach(idx => board.children[idx].classList.add("win"));
+          $("xoStatus").textContent = "مبروك يا رمرومتي.. كسبتيني كالعادة 👑⭕";
+          $("xoNext").hidden = false;
+          [660, 880, 1175].forEach((f, idx) => beep(f, idx * 0.1, 0.22, "triangle"));
+          return;
+        }
+        if (xoBoard.every(Boolean)) {
+          // لو اتملى البورد، استبدل آخر خانة بـ O عشان تكسب
+          const lastX = xoBoard.lastIndexOf("❌");
+          if (lastX !== -1) xoBoard[lastX] = "⭕";
+          renderXO();
+          $("xoStatus").textContent = "مفيش تعادل.. رمرومتي هي اللي كسبت 👑⭕";
+          $("xoNext").hidden = false;
+          return;
+        }
+        xoLocked = false;
+        renderXO();
+        $("xoStatus").textContent = "دورك تاني.. حاسة إنك هتكسبيني؟";
+      }, 420);
+    };
+    board.appendChild(btn);
+  }
+  renderXO();
+}
+$("xoNext").onclick = () => startMole();
+
+const FACE = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460"><path d="M45 460q10-75 100-95h70q90 20 100 95z" fill="#4d3a3d"/><path d="M135 355h90l-5 40q-40 30-80 0z" fill="#d49468"/><path d="M118 368q10 55 62 75 52-20 62-75l48 27-35 65h-55l-20-25-20 25h-55l-35-65z" fill="#cbc2b4"/><ellipse cx="87" cy="215" rx="17" ry="30" fill="#d8976b"/><ellipse cx="273" cy="215" rx="17" ry="30" fill="#d8976b"/><path d="M93 150q5-65 87-65t87 65q6 75-8 130-20 80-79 90-59-10-79-90-14-55-8-130z" fill="#e2a679"/><path d="M97 165q3-45 17-55 66-22 132 0 14 10 17 55l8-55q-10-60-91-60t-91 60z" fill="#1b1412"/><g fill="#1b1412"><circle cx="96" cy="120" r="20"/><circle cx="92" cy="95" r="22"/><circle cx="108" cy="72" r="24"/><circle cx="132" cy="58" r="25"/><circle cx="160" cy="50" r="26"/><circle cx="190" cy="50" r="26"/><circle cx="218" cy="57" r="26"/><circle cx="244" cy="72" r="24"/><circle cx="262" cy="95" r="22"/><circle cx="264" cy="122" r="18"/><circle cx="118" cy="92" r="24"/><circle cx="150" cy="80" r="28"/><circle cx="185" cy="80" r="30"/><circle cx="220" cy="88" r="28"/><circle cx="244" cy="108" r="18"/></g><g fill="none" stroke="#3a2c27" stroke-width="3"><path d="M93 90a7 7 0 1 1 7 7"/><path d="M115 68a7 7 0 1 1 7 7"/><path d="M141 52a7 7 0 1 1 7 7"/><path d="M171 58a7 7 0 1 1 7 7"/><path d="M199 48a7 7 0 1 1 7 7"/><path d="M225 68a7 7 0 1 1 7 7"/><path d="M247 92a7 7 0 1 1 7 7"/><path d="M133 90a7 7 0 1 1 7 7"/><path d="M163 76a7 7 0 1 1 7 7"/><path d="M193 92a7 7 0 1 1 7 7"/><path d="M221 96a7 7 0 1 1 7 7"/></g><g fill="#f7efe6" fill-opacity=".92" stroke="#c7a15a" stroke-width="4"><rect x="104" y="55" width="66" height="43" rx="18"/><rect x="190" y="55" width="66" height="43" rx="18"/><path d="M170 68q10-8 20 0" fill="none"/></g><path d="M112 185q22-17 54-6l-2 9q-27-6-52-3zM248 185q-22-17-54-6l2 9q27-6 52-3z" fill="#1b1412"/><g fill="#fbf4ee"><path d="M119 205q19-15 40 0-21 12-40 0zM201 205q21-15 40 0-19 12-40 0z"/></g><g fill="#3b2015"><circle cx="140" cy="204" r="8"/><circle cx="220" cy="204" r="8"/></g><path d="M118 203q21-17 42 0M200 203q21-17 42 0" fill="none" stroke="#2a1a13" stroke-width="4"/><path d="M172 200q-2 35-14 60 10 14 22 12 12 2 22-12-12-25-14-60" fill="none" stroke="#b97850" stroke-width="4" stroke-linecap="round"/><path d="M135 297q22-20 45-9 23-11 45 9-25-7-45 1-20-8-45-1z" fill="#241813"/><path d="M149 308q18-8 31-3 13-5 31 3-12 21-31 20-19 1-31-20z" fill="#c96f72"/><path d="M149 308q31 7 62 0" fill="none" stroke="#8f4248" stroke-width="3"/><path d="M140 340q40 24 80 0-5 30-40 31-35-1-40-31z" fill="#35251e"/></svg>`;
 function startMole() {
   show("mole");
   const cv = $("face"), g = cv.getContext("2d");
@@ -586,10 +682,8 @@ $("no").onclick = () => {
 };
 $("yes").onclick = () => show("ring");
 
-// سيناريو المشي والمفاجأة والقبول الإجباري
 let proposalStep = 0;
 let noClickCount = 0;
-
 $("ringScene").onclick = () => {
   if (proposalStep === 0) {
     proposalStep = 1;
@@ -603,12 +697,9 @@ $("ringScene").onclick = () => {
     }, 1200);
   }
 };
-
-// الهروب والمزاح عند ضغط "لأ" وإجبارها على "أوافق"
-$("btnNo").onclick = (e) => {
+$("btnNo").onclick = () => {
   noClickCount++;
   beep(220, 0, 0.15, "sawtooth");
-  
   if (noClickCount === 1) {
     $("ringPrompt").textContent = "بتهزري صح؟ 😂 فكري تاني!";
     $("btnNo").style.transform = "translateX(-80px) scale(0.85)";
@@ -627,26 +718,19 @@ $("btnNo").onclick = (e) => {
     $("ringPrompt").textContent = "مبقاش فيه غير أوافق يلا! 💕";
   }
 };
-
 $("btnYes").onclick = () => {
   beep(880, 0, 0.3, "sine");
   $("proposalBox").classList.add("accepted");
   $("choiceButtons").hidden = true;
   $("ringPrompt").textContent = "مبروك يا أحلى دكتورة في الدنيا! 💍❤️";
-  
-  // أنيميشن قلوب إضافية
   for (let i = 0; i < 20; i++) {
     const heart = document.createElement("i");
     heart.textContent = "❤️";
     heart.style.cssText = `left:${20 + Math.random()*60}%; font-size:${16+Math.random()*20}px; animation-duration:${3+Math.random()*3}s; z-index:100;`;
     document.body.appendChild(heart);
   }
-  
-  setTimeout(() => {
-    $("ringNext").hidden = false;
-  }, 1500);
+  setTimeout(() => { $("ringNext").hidden = false; }, 1500);
 };
-
 $("ringNext").onclick = () => show("mail");
 
 function openLetter() {
